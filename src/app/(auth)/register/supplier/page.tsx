@@ -3,233 +3,275 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AuthPageLayout } from "@/components/auth/auth-page-layout";
+import { Eye, EyeOff, AlertCircle } from "lucide-react";
+import { AuthShell } from "@/components/auth/auth-shell";
+import {
+  cleanIndianMobile,
+  evaluatePasswordStrength,
+  isValidEmail,
+  isValidGstin,
+  isValidIndianMobile,
+} from "@/components/auth/auth-utils";
 import { Button } from "@/components/ui/button";
-import { Field, Input, Select } from "@/components/ui/field";
-import { toast } from "@/components/ui/toast";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/field";
 
-const SUPPLIER_POINTS = [
-  {
-    title: "Zero marketing overhead",
-    body: "List box/carton SKUs at your ex-GST factory price; Dropply handles slab pricing & buyers.",
-  },
-  {
-    title: "Blind Shiprocket dropshipping",
-    body: "Pickup directly from your Yamunanagar/Jagadhri warehouse with one-click AWB labels.",
-  },
-  {
-    title: "Automated settlement ledger",
-    body: "Automatic delivery credits on Shiprocket confirmation and transparent bank payouts.",
-  },
-];
-
-export default function SupplierRegisterPage() {
+export default function RegisterSupplierPage() {
   const router = useRouter();
-  const [form, setForm] = useState({
-    firmName: "",
-    ownerName: "",
-    businessType: "MANUFACTURER",
-    email: "",
-    mobile: "",
-    password: "",
-    gstNumber: "",
-    panNumber: "",
-    bankHolderName: "",
-    bankAccountNumber: "",
-    bankIfsc: "",
-  });
-  const [error, setError] = useState("");
+  const [firmName, setFirmName] = useState("");
+  const [mobile, setMobile] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [gstNumber, setGstNumber] = useState("");
+
+  const [dupEmail, setDupEmail] = useState(false);
+  const [dupMobile, setDupMobile] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  async function onSubmit(e: React.FormEvent) {
+  const strength = evaluatePasswordStrength(password);
+
+  async function checkDuplicate(field: "email" | "mobile", value: string) {
+    try {
+      const res = await fetch("/api/auth/check-availability", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(field === "email" ? { email: value } : { mobile: value }),
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (field === "email") setDupEmail(Boolean(data.emailExists));
+      if (field === "mobile") setDupMobile(Boolean(data.mobileExists));
+    } catch {
+      // Non-blocking
+    }
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setError("");
+    setError(null);
+
+    const cleanMobile = cleanIndianMobile(mobile);
+    const cleanEmail = email.trim().toLowerCase();
+
+    if (firmName.trim().length < 2) {
+      setError("Please enter your factory or business name.");
+      return;
+    }
+    if (!isValidIndianMobile(cleanMobile)) {
+      setError("Please enter a valid 10-digit Indian mobile number.");
+      return;
+    }
+    if (!isValidEmail(cleanEmail)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+    if (!strength.hasMinLen || !strength.hasNumber) {
+      setError("Password must be at least 8 characters and include 1 number.");
+      return;
+    }
+    if (!isValidGstin(gstNumber)) {
+      setError("Enter a valid 15-character GSTIN or leave it blank.");
+      return;
+    }
+
     setLoading(true);
     try {
       const res = await fetch("/api/auth/supplier/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          firmName: firmName.trim(),
+          ownerName: firmName.trim(),
+          mobile: cleanMobile,
+          email: cleanEmail,
+          password,
+          gstNumber: gstNumber.trim().toUpperCase(),
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
-        const msg = data.error || "Supplier registration failed";
-        setError(msg);
-        toast.error("Onboarding failed", msg);
+        setError(data.error || "Could not create supplier account.");
+        if (data.field === "email") setDupEmail(true);
+        if (data.field === "mobile") setDupMobile(true);
         return;
       }
-      toast.success("Application submitted", "Verify your OTP to continue.");
-      router.push("/verify-otp");
+
+      router.push(
+        `/verify-otp?mobile=${encodeURIComponent(cleanMobile)}&email=${encodeURIComponent(cleanEmail)}&role=SUPPLIER`
+      );
     } catch {
-      setError("Network error during registration.");
+      setError("Connection error. Please try again.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <AuthPageLayout
-      heading="Sell pan-India directly from your factory floor."
-      points={SUPPLIER_POINTS}
-      maxWidthClass="max-w-[540px]"
+    <AuthShell
+      title="Register as Supplier"
+      subtitle="List factory-direct hardware, plywood fittings & sanitaryware."
+      footer={
+        <div className="space-y-1.5">
+          <p>
+            Already registered?{" "}
+            <Link href="/login" className="font-semibold text-[var(--accent)] hover:underline">
+              Sign in
+            </Link>
+          </p>
+          <p className="text-12">
+            Buying wholesale for your store?{" "}
+            <Link href="/register/buyer" className="text-[var(--ink-muted-80)] hover:text-[var(--accent)] hover:underline">
+              Create Buyer account
+            </Link>
+          </p>
+        </div>
+      }
     >
-      <div>
-        <p className="font-mono text-12 uppercase tracking-[0.14em] text-mx-red">
-          SUPPLIER ONBOARDING
-        </p>
-        <h1 className="mt-2 font-display text-[28px] font-semibold tracking-tight text-mx-black">
-          Factory &amp; Stockist Application
-        </h1>
-        <p className="mt-1 text-14 text-[var(--muted)]">
-          Bank numbers are encrypted at rest with AES-256-GCM before storage.
-        </p>
+      {error && (
+        <div
+          role="alert"
+          className="mb-4 flex items-start gap-2 rounded-md border border-[var(--sig-danger-bd)] bg-[var(--sig-danger-bg)] p-3 text-12 font-semibold text-[var(--sig-danger-fg)]"
+        >
+          <AlertCircle size={15} className="mt-0.5 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
 
-        <form onSubmit={onSubmit} className="mt-6 grid gap-3.5 sm:grid-cols-2">
-          <div className="sm:col-span-2">
-            <Field label="Factory / Firm Name" name="firmName" required>
-              <Input
-                required
-                placeholder="e.g. Jagadhri Brass & Hardware Works"
-                value={form.firmName}
-                onChange={(e) => setForm({ ...form, firmName: e.target.value })}
-              />
-            </Field>
-          </div>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <Label htmlFor="sup-name" required>Business / Contact Name</Label>
+          <Input
+            id="sup-name"
+            value={firmName}
+            onChange={(e) => setFirmName(e.target.value)}
+            placeholder="Yamuna Metal Industries"
+            required
+          />
+        </div>
 
-          <Field label="Owner / Director Name" name="ownerName" required>
-            <Input
+        <div>
+          <Label htmlFor="sup-mobile" required>Mobile Number</Label>
+          <div className="flex h-11 overflow-hidden rounded-md border border-[var(--border-strong)] bg-white focus-within:border-[#0071e3] focus-within:outline-2 focus-within:outline-offset-0 focus-within:outline-[#0071e3]">
+            <span className="flex shrink-0 items-center border-r border-[var(--border)] bg-[var(--surface-alt)] px-3.5 font-mono text-14 font-semibold text-[var(--ink)] select-none">
+              +91
+            </span>
+            <input
+              id="sup-mobile"
+              type="tel"
+              inputMode="numeric"
+              value={mobile}
+              onChange={(e) => {
+                const v = cleanIndianMobile(e.target.value);
+                setMobile(v);
+                setDupMobile(false);
+              }}
+              onBlur={() => {
+                if (isValidIndianMobile(mobile)) void checkDuplicate("mobile", mobile);
+              }}
+              placeholder="98765 43210"
+              className="w-full bg-white px-3.5 text-14 text-[var(--ink)] outline-none placeholder:text-[var(--ink-muted)]"
               required
-              value={form.ownerName}
-              onChange={(e) => setForm({ ...form, ownerName: e.target.value })}
             />
-          </Field>
+          </div>
+          {dupMobile && (
+            <p className="mt-1 text-12 text-[var(--sig-danger-fg)]">
+              Mobile already exists.{" "}
+              <Link href="/login" className="font-semibold text-[var(--accent)] hover:underline">
+                Already registered? Sign in
+              </Link>
+            </p>
+          )}
+        </div>
 
-          <Field label="Business Type" name="businessType" required>
-            <Select
-              value={form.businessType}
-              onChange={(e) => setForm({ ...form, businessType: e.target.value })}
+        <div>
+          <Label htmlFor="sup-email" required>Email Address</Label>
+          <Input
+            id="sup-email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setDupEmail(false);
+            }}
+            onBlur={() => {
+              if (isValidEmail(email)) void checkDuplicate("email", email);
+            }}
+            placeholder="sales@factory.in"
+            required
+          />
+          {dupEmail && (
+            <p className="mt-1 text-12 text-[var(--sig-danger-fg)]">
+              Email already exists.{" "}
+              <Link href="/login" className="font-semibold text-[var(--accent)] hover:underline">
+                Already registered? Sign in
+              </Link>
+            </p>
+          )}
+        </div>
+
+        <div>
+          <Label htmlFor="sup-password" required>Password</Label>
+          <div className="relative">
+            <Input
+              id="sup-password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Min 8 chars, include 1 number"
+              className="pr-11"
+              required
+            />
+            <button
+              type="button"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              onClick={() => setShowPassword((v) => !v)}
+              className="absolute right-2.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-[var(--ink-muted)] hover:bg-[var(--surface-alt)]"
             >
-              <option value="MANUFACTURER">Manufacturer</option>
-              <option value="WHOLESALER">Wholesaler</option>
-              <option value="DISTRIBUTOR">Distributor</option>
-            </Select>
-          </Field>
-
-          <Field label="Email" name="email" required>
-            <Input
-              required
-              type="email"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-            />
-          </Field>
-
-          <Field label="10-digit Mobile" name="mobile" required>
-            <Input
-              required
-              value={form.mobile}
-              onChange={(e) => setForm({ ...form, mobile: e.target.value })}
-            />
-          </Field>
-
-          <Field label="15-char GSTIN" name="gstNumber" required>
-            <Input
-              required
-              className="font-mono"
-              value={form.gstNumber}
-              onChange={(e) =>
-                setForm({ ...form, gstNumber: e.target.value.toUpperCase() })
-              }
-            />
-          </Field>
-
-          <Field label="10-char PAN" name="panNumber" required>
-            <Input
-              required
-              className="font-mono"
-              value={form.panNumber}
-              onChange={(e) =>
-                setForm({ ...form, panNumber: e.target.value.toUpperCase() })
-              }
-            />
-          </Field>
-
-          <div className="sm:col-span-2">
-            <Field label="Bank Account Holder Name" name="bankHolderName" required>
-              <Input
-                required
-                value={form.bankHolderName}
-                onChange={(e) =>
-                  setForm({ ...form, bankHolderName: e.target.value })
-                }
-              />
-            </Field>
+              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
           </div>
-
-          <Field label="Bank Account Number" name="bankAccountNumber" required>
-            <Input
-              required
-              className="font-mono"
-              value={form.bankAccountNumber}
-              onChange={(e) =>
-                setForm({ ...form, bankAccountNumber: e.target.value })
-              }
-            />
-          </Field>
-
-          <Field label="IFSC Code" name="bankIfsc" required>
-            <Input
-              required
-              className="font-mono"
-              placeholder="HDFC0001234"
-              value={form.bankIfsc}
-              onChange={(e) =>
-                setForm({ ...form, bankIfsc: e.target.value.toUpperCase() })
-              }
-            />
-          </Field>
-
-          <div className="sm:col-span-2">
-            <Field label="Password (min 8 chars)" name="password" required>
-              <Input
-                required
-                type="password"
-                value={form.password}
-                onChange={(e) => setForm({ ...form, password: e.target.value })}
-              />
-            </Field>
-          </div>
-
-          {error && (
-            <div
-              data-tone="danger"
-              className="rounded-sm border border-[var(--tone-bd)] bg-[var(--tone-bg)] px-3 py-2 text-xs font-medium text-[var(--tone-fg)] sm:col-span-2"
-            >
-              {error}
+          {password && (
+            <div className="mt-2">
+              <div className="grid grid-cols-3 gap-1">
+                {[1, 2, 3].map((i) => (
+                  <div
+                    key={i}
+                    className={`h-1 rounded-pill ${
+                      strength.score >= i
+                        ? strength.score === 1
+                          ? "bg-[var(--sig-danger-fg)]"
+                          : strength.score === 2
+                            ? "bg-[var(--accent)]"
+                            : "bg-[var(--sig-ok-fg)]"
+                        : "bg-[var(--border)]"
+                    }`}
+                  />
+                ))}
+              </div>
+              <p className="mt-1 text-10 text-[var(--muted)]">{strength.label}</p>
             </div>
           )}
+        </div>
 
-          <div className="pt-2 sm:col-span-2">
-            <Button
-              type="submit"
-              variant="solid"
-              size="lg"
-              block
-              loading={loading}
-              className="font-semibold"
-            >
-              Submit Supplier KYC Application
-            </Button>
-          </div>
-        </form>
+        <div>
+          <Label htmlFor="sup-gst">GSTIN (Optional — complete KYC later)</Label>
+          <Input
+            id="sup-gst"
+            value={gstNumber}
+            onChange={(e) => setGstNumber(e.target.value.toUpperCase().slice(0, 15))}
+            placeholder="06AAAAA0000A1Z5"
+            className="font-mono uppercase"
+          />
+        </div>
 
-        <p className="mt-6 text-center text-xs text-[var(--muted)]">
-          Already onboarded?{" "}
-          <Link href="/login" className="font-semibold text-mx-red hover:underline">
-            Sign in here
-          </Link>
-        </p>
-      </div>
-    </AuthPageLayout>
+        <Button type="submit" variant="primary" size="lg" block loading={loading}>
+          Create Supplier Account &amp; Verify
+        </Button>
+      </form>
+    </AuthShell>
   );
 }

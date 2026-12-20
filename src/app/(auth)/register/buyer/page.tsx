@@ -3,216 +3,275 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AuthPageLayout } from "@/components/auth/auth-page-layout";
+import { Eye, EyeOff, AlertCircle } from "lucide-react";
+import { AuthShell } from "@/components/auth/auth-shell";
+import {
+  cleanIndianMobile,
+  evaluatePasswordStrength,
+  isValidEmail,
+  isValidGstin,
+  isValidIndianMobile,
+} from "@/components/auth/auth-utils";
 import { Button } from "@/components/ui/button";
-import { Field, Input } from "@/components/ui/field";
-import { toast } from "@/components/ui/toast";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/field";
 
-export default function BuyerRegisterPage() {
+export default function RegisterBuyerPage() {
   const router = useRouter();
-  const [form, setForm] = useState({
-    firmName: "",
-    ownerName: "",
-    email: "",
-    mobile: "",
-    password: "",
-    gstNumber: "",
-    addressLine1: "",
-    city: "",
-    state: "Haryana",
-    stateCode: "06",
-    pincode: "",
-  });
-  const [error, setError] = useState("");
+  const [firmName, setFirmName] = useState("");
+  const [mobile, setMobile] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [gstNumber, setGstNumber] = useState("");
+
+  const [dupEmail, setDupEmail] = useState(false);
+  const [dupMobile, setDupMobile] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  async function onSubmit(e: React.FormEvent) {
+  const strength = evaluatePasswordStrength(password);
+
+  async function checkDuplicate(field: "email" | "mobile", value: string) {
+    try {
+      const res = await fetch("/api/auth/check-availability", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(field === "email" ? { email: value } : { mobile: value }),
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (field === "email") setDupEmail(Boolean(data.emailExists));
+      if (field === "mobile") setDupMobile(Boolean(data.mobileExists));
+    } catch {
+      // Non-blocking
+    }
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setError("");
+    setError(null);
+
+    const cleanMobile = cleanIndianMobile(mobile);
+    const cleanEmail = email.trim().toLowerCase();
+
+    if (firmName.trim().length < 2) {
+      setError("Please enter your business or contact name.");
+      return;
+    }
+    if (!isValidIndianMobile(cleanMobile)) {
+      setError("Please enter a valid 10-digit Indian mobile number.");
+      return;
+    }
+    if (!isValidEmail(cleanEmail)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+    if (!strength.hasMinLen || !strength.hasNumber) {
+      setError("Password must be at least 8 characters and include 1 number.");
+      return;
+    }
+    if (!isValidGstin(gstNumber)) {
+      setError("Enter a valid 15-character GSTIN or leave it blank.");
+      return;
+    }
+
     setLoading(true);
     try {
       const res = await fetch("/api/auth/buyer/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          firmName: firmName.trim(),
+          ownerName: firmName.trim(),
+          mobile: cleanMobile,
+          email: cleanEmail,
+          password,
+          gstNumber: gstNumber.trim().toUpperCase(),
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
-        const msg = data.error || "Registration failed";
-        setError(msg);
-        toast.error("Registration failed", msg);
+        setError(data.error || "Could not create your account.");
+        if (data.field === "email") setDupEmail(true);
+        if (data.field === "mobile") setDupMobile(true);
         return;
       }
-      toast.success("Account created", "Please verify your Mobile or Email OTP.");
-      router.push("/verify-otp");
+
+      router.push(
+        `/verify-otp?mobile=${encodeURIComponent(cleanMobile)}&email=${encodeURIComponent(cleanEmail)}&role=BUYER`
+      );
     } catch {
-      setError("Network error during registration.");
+      setError("Connection error. Please try again.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <AuthPageLayout
-      heading="Source hardware & sanitaryware at factory slab rates."
-      maxWidthClass="max-w-[520px]"
+    <AuthShell
+      title="Create Buyer account"
+      subtitle="Wholesale pricing, MOQ slabs, and GST invoicing."
+      footer={
+        <div className="space-y-1.5">
+          <p>
+            Already registered?{" "}
+            <Link href="/login" className="font-semibold text-[var(--accent)] hover:underline">
+              Sign in
+            </Link>
+          </p>
+          <p className="text-12">
+            Want to sell wholesale on Dropply?{" "}
+            <Link href="/register/supplier" className="text-[var(--ink-muted-80)] hover:text-[var(--accent)] hover:underline">
+              Register as Supplier
+            </Link>
+          </p>
+        </div>
+      }
     >
-      <div>
-        <p className="font-mono text-12 uppercase tracking-[0.14em] text-mx-red">
-          B2B BUYER ONBOARDING
-        </p>
-        <h1 className="mt-2 font-display text-[28px] font-semibold tracking-tight text-mx-black">
-          Register Retail / Trade Account
-        </h1>
-        <p className="mt-1 text-14 text-[var(--muted)]">
-          For hardware stores, plywood dealers, sanitaryware showrooms &amp; contractors.
-        </p>
+      {error && (
+        <div
+          role="alert"
+          className="mb-4 flex items-start gap-2 rounded-md border border-[var(--sig-danger-bd)] bg-[var(--sig-danger-bg)] p-3 text-12 font-semibold text-[var(--sig-danger-fg)]"
+        >
+          <AlertCircle size={15} className="mt-0.5 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
 
-        <form onSubmit={onSubmit} className="mt-6 grid gap-3.5 sm:grid-cols-2">
-          <div className="sm:col-span-2">
-            <Field label="Firm / Shop Name" name="firmName" required>
-              <Input
-                required
-                placeholder="e.g. Sharma Hardware & Plywood Store"
-                value={form.firmName}
-                onChange={(e) => setForm({ ...form, firmName: e.target.value })}
-              />
-            </Field>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <Label htmlFor="buyer-name" required>Business / Contact Name</Label>
+          <Input
+            id="buyer-name"
+            value={firmName}
+            onChange={(e) => setFirmName(e.target.value)}
+            placeholder="Sharma Hardware & Plywood"
+            required
+          />
+        </div>
+
+        <div>
+          <Label htmlFor="buyer-mobile" required>Mobile Number</Label>
+          <div className="flex h-11 overflow-hidden rounded-md border border-[var(--border-strong)] bg-white focus-within:border-[#0071e3] focus-within:outline-2 focus-within:outline-offset-0 focus-within:outline-[#0071e3]">
+            <span className="flex shrink-0 items-center border-r border-[var(--border)] bg-[var(--surface-alt)] px-3.5 font-mono text-14 font-semibold text-[var(--ink)] select-none">
+              +91
+            </span>
+            <input
+              id="buyer-mobile"
+              type="tel"
+              inputMode="numeric"
+              value={mobile}
+              onChange={(e) => {
+                const v = cleanIndianMobile(e.target.value);
+                setMobile(v);
+                setDupMobile(false);
+              }}
+              onBlur={() => {
+                if (isValidIndianMobile(mobile)) void checkDuplicate("mobile", mobile);
+              }}
+              placeholder="98765 43210"
+              className="w-full bg-white px-3.5 text-14 text-[var(--ink)] outline-none placeholder:text-[var(--ink-muted)]"
+              required
+            />
           </div>
+          {dupMobile && (
+            <p className="mt-1 text-12 text-[var(--sig-danger-fg)]">
+              Mobile already exists.{" "}
+              <Link href="/login" className="font-semibold text-[var(--accent)] hover:underline">
+                Already registered? Sign in
+              </Link>
+            </p>
+          )}
+        </div>
 
-          <Field label="Owner Full Name" name="ownerName" required>
+        <div>
+          <Label htmlFor="buyer-email" required>Email Address</Label>
+          <Input
+            id="buyer-email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setDupEmail(false);
+            }}
+            onBlur={() => {
+              if (isValidEmail(email)) void checkDuplicate("email", email);
+            }}
+            placeholder="buyer@company.in"
+            required
+          />
+          {dupEmail && (
+            <p className="mt-1 text-12 text-[var(--sig-danger-fg)]">
+              Email already exists.{" "}
+              <Link href="/login" className="font-semibold text-[var(--accent)] hover:underline">
+                Already registered? Sign in
+              </Link>
+            </p>
+          )}
+        </div>
+
+        <div>
+          <Label htmlFor="buyer-password" required>Password</Label>
+          <div className="relative">
             <Input
+              id="buyer-password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Min 8 chars, include 1 number"
+              className="pr-11"
               required
-              placeholder="Full name"
-              value={form.ownerName}
-              onChange={(e) => setForm({ ...form, ownerName: e.target.value })}
             />
-          </Field>
-
-          <Field
-            label="GSTIN (optional)"
-            name="gstNumber"
-            hint="Auto-extracts 2-digit state code"
-          >
-            <Input
-              placeholder="06XXXXX1234X1Z5"
-              className="font-mono"
-              value={form.gstNumber}
-              onChange={(e) =>
-                setForm({ ...form, gstNumber: e.target.value.toUpperCase() })
-              }
-            />
-          </Field>
-
-          <Field label="Business Email" name="email" required>
-            <Input
-              required
-              type="email"
-              placeholder="store@domain.in"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-            />
-          </Field>
-
-          <Field label="10-digit Mobile" name="mobile" required>
-            <Input
-              required
-              placeholder="98XXXXXXXX"
-              value={form.mobile}
-              onChange={(e) => setForm({ ...form, mobile: e.target.value })}
-            />
-          </Field>
-
-          <div className="sm:col-span-2">
-            <Field label="Password (min 8 characters)" name="password" required>
-              <Input
-                required
-                type="password"
-                value={form.password}
-                onChange={(e) => setForm({ ...form, password: e.target.value })}
-              />
-            </Field>
-          </div>
-
-          <div className="sm:col-span-2">
-            <Field label="Shop / Godown Address" name="addressLine1" required>
-              <Input
-                required
-                placeholder="Shop No., Market / Road"
-                value={form.addressLine1}
-                onChange={(e) =>
-                  setForm({ ...form, addressLine1: e.target.value })
-                }
-              />
-            </Field>
-          </div>
-
-          <Field label="City" name="city" required>
-            <Input
-              required
-              placeholder="Yamunanagar"
-              value={form.city}
-              onChange={(e) => setForm({ ...form, city: e.target.value })}
-            />
-          </Field>
-
-          <Field label="Pincode" name="pincode" required>
-            <Input
-              required
-              placeholder="135001"
-              className="font-mono"
-              value={form.pincode}
-              onChange={(e) => setForm({ ...form, pincode: e.target.value })}
-            />
-          </Field>
-
-          <Field label="State" name="state" required>
-            <Input
-              required
-              value={form.state}
-              onChange={(e) => setForm({ ...form, state: e.target.value })}
-            />
-          </Field>
-
-          <Field label="GST State Code" name="stateCode" required>
-            <Input
-              required
-              className="font-mono"
-              value={form.stateCode}
-              onChange={(e) => setForm({ ...form, stateCode: e.target.value })}
-            />
-          </Field>
-
-          {error && (
-            <div
-              data-tone="danger"
-              className="rounded-sm border border-[var(--tone-bd)] bg-[var(--tone-bg)] px-3 py-2 text-xs font-medium text-[var(--tone-fg)] sm:col-span-2"
+            <button
+              type="button"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              onClick={() => setShowPassword((v) => !v)}
+              className="absolute right-2.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-[var(--ink-muted)] hover:bg-[var(--surface-alt)]"
             >
-              {error}
+              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          </div>
+          {password && (
+            <div className="mt-2">
+              <div className="grid grid-cols-3 gap-1">
+                {[1, 2, 3].map((i) => (
+                  <div
+                    key={i}
+                    className={`h-1 rounded-pill ${
+                      strength.score >= i
+                        ? strength.score === 1
+                          ? "bg-[var(--sig-danger-fg)]"
+                          : strength.score === 2
+                            ? "bg-[var(--accent)]"
+                            : "bg-[var(--sig-ok-fg)]"
+                        : "bg-[var(--border)]"
+                    }`}
+                  />
+                ))}
+              </div>
+              <p className="mt-1 text-10 text-[var(--muted)]">{strength.label}</p>
             </div>
           )}
+        </div>
 
-          <div className="pt-2 sm:col-span-2">
-            <Button
-              type="submit"
-              variant="brand"
-              size="lg"
-              block
-              loading={loading}
-              className="font-semibold"
-            >
-              Create B2B Account &amp; Send OTP
-            </Button>
-          </div>
-        </form>
+        <div>
+          <Label htmlFor="buyer-gst">GSTIN (Optional)</Label>
+          <Input
+            id="buyer-gst"
+            value={gstNumber}
+            onChange={(e) => setGstNumber(e.target.value.toUpperCase().slice(0, 15))}
+            placeholder="06AAAAA0000A1Z5"
+            className="font-mono uppercase"
+          />
+        </div>
 
-        <p className="mt-6 text-center text-xs text-[var(--muted)]">
-          Already registered?{" "}
-          <Link href="/login" className="font-semibold text-mx-red hover:underline">
-            Sign in here
-          </Link>
-        </p>
-      </div>
-    </AuthPageLayout>
+        <Button type="submit" variant="primary" size="lg" block loading={loading}>
+          Create Account &amp; Verify OTP
+        </Button>
+      </form>
+    </AuthShell>
   );
 }

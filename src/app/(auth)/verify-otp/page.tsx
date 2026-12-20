@@ -1,144 +1,304 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { AuthPageLayout } from "@/components/auth/auth-page-layout";
+import React, { Suspense, useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { CheckCircle2, AlertCircle } from "lucide-react";
+import { AuthShell } from "@/components/auth/auth-shell";
+import { OtpInput } from "@/components/auth/otp-input";
+import {
+  formatCountdown,
+  maskEmail,
+  maskMobile,
+} from "@/components/auth/auth-utils";
 import { Button } from "@/components/ui/button";
-import { Field, Input } from "@/components/ui/field";
-import { toast } from "@/components/ui/toast";
+import { Badge } from "@/components/ui/badge";
 
-export default function VerifyOtpPage() {
+function VerifyOtpContent() {
   const router = useRouter();
-  const [channel, setChannel] = useState<"MOBILE" | "EMAIL">("MOBILE");
-  const [target, setTarget] = useState("");
-  const [code, setCode] = useState("");
-  const [role, setRole] = useState<string>("BUYER");
-  const [loading, setLoading] = useState(false);
+  const searchParams = useSearchParams();
 
+  const initialMobile = searchParams.get("mobile") || "";
+  const initialEmail = searchParams.get("email") || "";
+  const roleHint = (searchParams.get("role") || "").toUpperCase();
+
+  const [mobile, setMobile] = useState(initialMobile);
+  const [email, setEmail] = useState(initialEmail);
+  const [activeChannel, setActiveChannel] = useState<"mobile" | "email">(
+    initialMobile ? "mobile" : "email"
+  );
+  const [mobileDone, setMobileDone] = useState(false);
+  const [emailDone, setEmailDone] = useState(false);
+  const [resolvedRedirect, setResolvedRedirect] = useState(
+    roleHint === "SUPPLIER" ? "/supplier/onboarding" : roleHint === "ADMIN" ? "/admin" : "/buyer"
+  );
+
+  const [otp, setOtp] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [expired, setExpired] = useState(false);
+  const [shakeKey, setShakeKey] = useState(0);
+  const [cooldown, setCooldown] = useState(30);
+  const [resendCount, setResendCount] = useState(0);
+
+  // Fill destinations from /api/auth/me if missing in query params
   useEffect(() => {
+    if (mobile && email) return;
     fetch("/api/auth/me")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d?.user) {
-          setRole(d.user.role);
-          setTarget(channel === "MOBILE" ? d.user.mobile : d.user.email);
+          if (!mobile && d.user.mobile) setMobile(d.user.mobile);
+          if (!email && d.user.email) setEmail(d.user.email);
         }
       })
       .catch(() => {});
-  }, [channel]);
+  }, [mobile, email]);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [cooldown]);
+
+  const currentTarget = activeChannel === "mobile" ? mobile : email;
 
   async function handleResend() {
-    const res = await fetch("/api/auth/otp/send", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ target, channel, purpose: "REGISTER" }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      toast.error("Failed to send OTP", data.error);
-    } else {
-      toast.info("OTP dispatched", data.message || "Check console output in dev mode.");
+    setError(null);
+    setExpired(false);
+    if (!currentTarget) return;
+    if (resendCount >= 5) {
+      setError("Maximum 5 resends per 15 minutes reached. Please try again later.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/otp/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          channel: activeChannel,
+          target: currentTarget,
+          purpose: "register",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Unable to resend code.");
+        if (data.retryAfterSeconds) setCooldown(Number(data.retryAfterSeconds));
+        return;
+      }
+      setOtp("");
+      const nextCount = resendCount + 1;
+      setResendCount(nextCount);
+      setCooldown(nextCount >= 5 ? 900 : nextCount >= 3 ? 60 : 30);
+    } catch {
+      setError("Connection error. Please try again.");
+    } finally {
+      setLoading(false);
     }
   }
 
-  async function handleVerify(e: React.FormEvent) {
-    e.preventDefault();
+  async function handleVerify(codeValue?: string) {
+    setError(null);
+    setExpired(false);
+    const code = (codeValue ?? otp).replace(/\D/g, "");
+    if (code.length !== 6) {
+      setError("Enter all 6 digits.");
+      return;
+    }
+
     setLoading(true);
     try {
       const res = await fetch("/api/auth/otp/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ target, channel, purpose: "REGISTER", code }),
+        body: JSON.stringify({
+          channel: activeChannel,
+          target: currentTarget,
+          code,
+          purpose: "register",
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
-        toast.error("Verification failed", data.error);
+        setError(data.error || "Invalid code.");
+        setExpired(Boolean(data.expired));
+        setShakeKey((k) => k + 1);
         return;
       }
 
-      toast.success("Account verified", "Opening your Dropply portal...");
-      router.push(role === "SUPPLIER" ? "/supplier" : "/buyer");
-      router.refresh();
+      if (data.redirectTo) {
+        setResolvedRedirect(data.redirectTo);
+      }
+
+      if (activeChannel === "mobile") {
+        setMobileDone(true);
+        setOtp("");
+        if (email && !emailDone) {
+          setActiveChannel("email");
+          setCooldown(30);
+        } else {
+          router.push(data.redirectTo || resolvedRedirect);
+          router.refresh();
+        }
+      } else {
+        setEmailDone(true);
+        router.push(data.redirectTo || resolvedRedirect);
+        router.refresh();
+      }
+    } catch {
+      setError("Connection error. Please try again.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <AuthPageLayout>
-      <div>
-        <p className="font-mono text-12 uppercase tracking-[0.14em] text-mx-red">
-          SECURITY VERIFICATION
+    <AuthShell
+      title={activeChannel === "mobile" ? "Verify mobile number" : "Verify email address"}
+      subtitle={
+        activeChannel === "mobile"
+          ? "Enter the 6-digit SMS code sent via StartMessaging."
+          : "Enter the 6-digit code sent to your inbox."
+      }
+      footer={
+        <p className="text-12">
+          Need to change your details?{" "}
+          <Link
+            href={roleHint === "SUPPLIER" ? "/register/supplier" : "/register/buyer"}
+            className="font-semibold text-[var(--accent)] hover:underline"
+          >
+            Change
+          </Link>
         </p>
-        <h1 className="mt-2 font-display text-[28px] font-semibold tracking-tight text-mx-black">
-          Verify Account OTP
-        </h1>
-        <p className="mt-1 text-14 text-[var(--muted)]">
-          Enter the 6-digit verification code sent to your mobile or email.
-        </p>
+      }
+    >
+      {/* Dual verification progress */}
+      <div className="mb-6 flex items-center justify-center gap-2">
+        <Badge tone={mobileDone ? "ok" : activeChannel === "mobile" ? "info" : "neutral"}>
+          {mobileDone && <CheckCircle2 size={12} />}
+          1. Mobile OTP
+        </Badge>
+        {email && (
+          <Badge tone={emailDone ? "ok" : activeChannel === "email" ? "info" : "neutral"}>
+            {emailDone && <CheckCircle2 size={12} />}
+            2. Email OTP
+          </Badge>
+        )}
+      </div>
 
-        <div className="mt-5 grid grid-cols-2 gap-2">
-          {(["MOBILE", "EMAIL"] as const).map((ch) => (
-            <button
-              key={ch}
-              type="button"
-              onClick={() => setChannel(ch)}
-              className={`rounded-sm border py-2 text-xs font-semibold transition-colors ${
-                channel === ch
-                  ? "border-mx-black bg-mx-black text-white"
-                  : "border-[var(--line)] bg-white text-mx-black hover:border-mx-black"
-              }`}
-            >
-              {ch} OTP
-            </button>
-          ))}
+      {/* Masked destination */}
+      <p className="mb-5 text-center text-14 text-[var(--muted)]">
+        Code sent to{" "}
+        <strong className="font-mono text-[var(--ink)]">
+          {activeChannel === "mobile" ? maskMobile(mobile) : maskEmail(email)}
+        </strong>
+      </p>
+
+      {error && (
+        <div
+          role="alert"
+          className="mb-4 flex items-start gap-2 rounded-md border border-[var(--sig-danger-bd)] bg-[var(--sig-danger-bg)] p-3 text-12 font-semibold text-[var(--sig-danger-fg)]"
+        >
+          <AlertCircle size={15} className="mt-0.5 shrink-0" />
+          <span>{error}</span>
         </div>
+      )}
 
-        <form onSubmit={handleVerify} className="mt-5 space-y-4">
-          <Field
-            label={channel === "MOBILE" ? "10-digit Mobile" : "Email Address"}
-            name="target"
-            required
-          >
-            <Input
-              required
-              value={target}
-              onChange={(e) => setTarget(e.target.value)}
-            />
-          </Field>
+      <div className="space-y-5">
+        <OtpInput
+          value={otp}
+          onChange={(val) => {
+            setOtp(val);
+            if (error) setError(null);
+          }}
+          onComplete={(code) => void handleVerify(code)}
+          disabled={loading}
+          error={Boolean(error)}
+          shakeKey={shakeKey}
+        />
 
-          <Field label="6-Digit Code" name="code" required>
-            <Input
-              required
-              maxLength={6}
-              placeholder="000000"
-              className="text-center font-mono text-xl tracking-[0.35em]"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-            />
-          </Field>
-
-          <Button
-            type="submit"
-            variant="brand"
-            size="lg"
-            block
-            loading={loading}
-            className="font-semibold"
-          >
-            Verify &amp; Continue
-          </Button>
+        {expired ? (
           <Button
             type="button"
             variant="secondary"
-            size="md"
+            size="lg"
             block
+            loading={loading}
             onClick={handleResend}
           >
-            Resend OTP
+            Send new code
           </Button>
-        </form>
+        ) : (
+          <Button
+            type="button"
+            variant="primary"
+            size="lg"
+            block
+            loading={loading}
+            disabled={otp.length !== 6}
+            onClick={() => void handleVerify()}
+          >
+            Verify {activeChannel === "mobile" ? "Mobile" : "Email"}
+          </Button>
+        )}
+
+        {/* Resend Timer & Spam Hint */}
+        <p className="text-center text-12 text-[var(--muted)]">
+          {cooldown > 0 ? (
+            <span>Resend OTP in {formatCountdown(cooldown)}</span>
+          ) : activeChannel === "email" ? (
+            <>
+              Didn&apos;t get it? Check spam or{" "}
+              <button
+                type="button"
+                onClick={handleResend}
+                className="font-semibold text-[var(--accent)] hover:underline"
+              >
+                resend
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={handleResend}
+              className="font-semibold text-[var(--accent)] hover:underline"
+            >
+              Resend code
+            </button>
+          )}
+        </p>
+
+        {/* Allow continuing after Mobile verified so buyers aren't blocked */}
+        {activeChannel === "email" && mobileDone && (
+          <button
+            type="button"
+            onClick={() => {
+              router.push(resolvedRedirect);
+              router.refresh();
+            }}
+            className="block w-full pt-1 text-center text-12 font-semibold text-[var(--ink-muted-80)] hover:text-[var(--accent)] hover:underline"
+          >
+            Skip for now &amp; verify email later from dashboard
+          </button>
+        )}
       </div>
-    </AuthPageLayout>
+    </AuthShell>
+  );
+}
+
+export default function VerifyOtpPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-[var(--surface-alt)] text-14 text-[var(--muted)]">
+          Loading verification...
+        </div>
+      }
+    >
+      <VerifyOtpContent />
+    </Suspense>
   );
 }

@@ -7,7 +7,20 @@ const PORTAL_RULES: Array<{
 }> = [
   { prefix: "/buyer", allowedRoles: ["BUYER"] },
   { prefix: "/supplier", allowedRoles: ["SUPPLIER"] },
-  { prefix: "/admin", allowedRoles: ["ADMIN", "SUPER_ADMIN"] },
+  {
+    prefix: "/admin",
+    allowedRoles: [
+      "ADMIN",
+      "SUPER_ADMIN",
+      "STAFF",
+      "SALES",
+      "SUPPORT",
+      "PRODUCTION",
+      "DISPATCH",
+      "ACCOUNTS",
+      "MARKETING",
+    ],
+  },
 ];
 
 export async function middleware(request: NextRequest) {

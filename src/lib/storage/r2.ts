@@ -1,0 +1,18 @@
+export {
+  getR2Endpoint,
+  getR2Client,
+  getR2Bucket,
+  getR2PrivateBucket,
+  getR2PublicUrl,
+  getPublicMediaUrl,
+  uploadBuffer,
+  uploadFile,
+  uploadProductImage,
+  uploadPrivateDocument,
+  uploadPdf,
+  createPresignedUpload,
+  createPresignedPrivateDownload,
+  deleteR2Object,
+  deleteFile,
+  type UploadResult,
+} from "@/lib/r2";

@@ -1,0 +1,401 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ══════════════════════════════════════════════════════════════════════════
+   DROPPLY ENTERPRISES — Apple-Inspired Minimalist Design System (DESIGN.md)
+   Strictly flat geometric surfaces, 1px crisp hairlines, monochrome ink,
+   single Action Blue (#0066cc) interactive accent, zero gradients,
+   zero glassmorphism, zero drop-shadow clutter.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+:root, .light {
+  color-scheme: light;
+
+  /* ── Monochrome Neutral Ramp (RGB triplets for Tailwind /<alpha-value>) ── */
+  --carbon-0: 255 255 255;    --carbon-25: 250 250 252;   --carbon-50: 245 245 247;
+  --carbon-100: 240 240 240;  --carbon-200: 224 224 224;  --carbon-300: 210 210 215;
+  --carbon-400: 161 161 166;  --carbon-500: 122 122 122;  --carbon-600: 81 81 84;
+  --carbon-700: 51 51 51;     --carbon-800: 42 42 44;     --carbon-900: 39 39 41;
+  --carbon-950: 29 29 31;     --carbon-1000: 0 0 0;
+
+  /* ── Tailwind color-ramp tokens (bare RGB triplets for opacity modifiers) ── */
+  --c-red-50: 254 242 242;    --c-red-100: 254 226 226;   --c-red-200: 254 202 202;
+  --c-red-300: 217 115 111;   --c-red-400: 196 48 43;     --c-red-500: 196 31 31;
+  --c-red-600: 220 38 38;     --c-red-700: 185 28 28;     --c-red-800: 153 27 27;
+  --c-red-900: 127 29 29;     --c-red-950: 69 10 10;
+
+  --c-gray-50: 250 250 252;   --c-gray-100: 245 245 247;  --c-gray-200: 224 224 224;
+  --c-gray-300: 210 210 215;  --c-gray-400: 122 122 122;  --c-gray-500: 110 110 115;
+  --c-gray-600: 81 81 84;     --c-gray-700: 51 51 51;     --c-gray-800: 39 39 41;
+  --c-gray-900: 29 29 31;     --c-gray-950: 0 0 0;
+
+  --c-zinc-50: 250 250 252;   --c-zinc-100: 245 245 247;  --c-zinc-200: 224 224 224;
+  --c-zinc-300: 210 210 215;  --c-zinc-400: 122 122 122;  --c-zinc-500: 110 110 115;
+  --c-zinc-600: 81 81 84;     --c-zinc-700: 51 51 51;     --c-zinc-800: 39 39 41;
+  --c-zinc-900: 29 29 31;     --c-zinc-950: 0 0 0;
+
+  --c-green-50: 240 253 244;  --c-green-100: 220 252 231; --c-green-200: 187 247 208;
+  --c-green-300: 77 158 104;  --c-green-400: 21 128 61;   --c-green-500: 18 112 58;
+  --c-green-600: 22 163 74;   --c-green-700: 21 128 61;   --c-green-800: 22 101 52;
+  --c-green-900: 20 83 45;    --c-green-950: 5 46 22;
+
+  --c-emerald-50: 236 253 245;  --c-emerald-100: 209 250 229; --c-emerald-200: 167 243 208;
+  --c-emerald-300: 52 155 108;  --c-emerald-400: 5 122 85;    --c-emerald-500: 4 108 78;
+  --c-emerald-600: 5 150 105;   --c-emerald-700: 4 120 87;    --c-emerald-800: 6 95 70;
+  --c-emerald-900: 6 78 59;     --c-emerald-950: 2 44 34;
+
+  --c-amber-50: 255 251 235;  --c-amber-100: 254 243 199; --c-amber-200: 253 230 138;
+  --c-amber-300: 202 138 4;   --c-amber-400: 180 83 9;    --c-amber-500: 146 64 14;
+  --c-amber-600: 217 119 6;   --c-amber-700: 180 83 9;    --c-amber-800: 146 64 14;
+  --c-amber-900: 120 53 15;   --c-amber-950: 69 26 3;
+
+  --c-yellow-50: 254 252 232; --c-yellow-100: 254 249 195; --c-yellow-200: 254 240 138;
+  --c-yellow-300: 202 138 4;  --c-yellow-400: 161 98 7;    --c-yellow-500: 133 77 14;
+  --c-yellow-600: 202 138 4;  --c-yellow-700: 161 98 7;    --c-yellow-800: 133 77 14;
+  --c-yellow-900: 113 63 18;  --c-yellow-950: 66 32 6;
+
+  --c-orange-50: 255 247 237; --c-orange-100: 255 237 213; --c-orange-200: 254 215 170;
+  --c-orange-300: 217 119 6;  --c-orange-400: 194 65 12;   --c-orange-500: 154 52 18;
+  --c-orange-600: 234 88 12;  --c-orange-700: 194 65 12;   --c-orange-800: 154 52 18;
+  --c-orange-900: 124 45 18;  --c-orange-950: 67 20 7;
+
+  --c-blue-50: 234 243 255;   --c-blue-100: 209 229 255;  --c-blue-200: 168 206 255;
+  --c-blue-300: 41 151 255;   --c-blue-400: 0 113 227;    --c-blue-500: 0 102 204;
+  --c-blue-600: 0 102 204;    --c-blue-700: 0 90 181;     --c-blue-800: 0 74 148;
+  --c-blue-900: 0 56 112;     --c-blue-950: 0 33 66;
+
+  --c-cyan-50: 236 254 255;   --c-cyan-100: 207 250 254;  --c-cyan-200: 165 243 252;
+  --c-cyan-300: 60 148 168;   --c-cyan-400: 14 116 144;   --c-cyan-500: 21 94 117;
+  --c-cyan-600: 8 145 178;    --c-cyan-700: 14 116 144;   --c-cyan-800: 21 94 117;
+  --c-cyan-900: 22 78 99;     --c-cyan-950: 8 51 68;
+
+  --c-purple-50: 250 245 255; --c-purple-100: 243 232 255; --c-purple-200: 233 213 255;
+  --c-purple-300: 147 112 200; --c-purple-400: 109 40 217;  --c-purple-500: 91 33 182;
+  --c-purple-600: 147 51 234;  --c-purple-700: 126 34 206;  --c-purple-800: 107 33 168;
+  --c-purple-900: 88 28 135;   --c-purple-950: 59 7 100;
+
+  --c-indigo-50: 238 242 255;  --c-indigo-100: 224 231 255; --c-indigo-200: 199 210 254;
+  --c-indigo-300: 130 138 220; --c-indigo-400: 88 80 225;   --c-indigo-500: 73 64 205;
+  --c-indigo-600: 79 70 229;   --c-indigo-700: 67 56 202;   --c-indigo-800: 55 48 163;
+  --c-indigo-900: 49 46 129;   --c-indigo-950: 30 27 75;
+
+  /* ── DESIGN.md Semantic Surface Tokens ── */
+  --surface: #ffffff;
+  --surface-alt: #f5f5f7;
+  --surface-pearl: #fafafc;
+  --surface-tile-1: #272729;
+  --surface-tile-2: #2a2a2c;
+  --surface-tile-3: #252527;
+  --surface-black: #000000;
+  --surface-chip: #d2d2d7;
+
+  /* ── Portal / App Surface Aliases ── */
+  --bg-primary: #f5f5f7;
+  --bg-secondary: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-hover: #fafafc;
+  --surface-0: #f5f5f7;
+  --surface-1: #ffffff;
+  --surface-2: #fafafc;
+  --surface-3: #f0f0f0;
+  --sidebar-bg: #ffffff;
+  --sidebar-border: #e0e0e0;
+
+  /* ── Hairline Borders (1px crisp, no soft drop-shadow separation) ── */
+  --border: #e0e0e0;
+  --border-soft: #f0f0f0;
+  --border-color: #e0e0e0;
+  --border-subtle: #f0f0f0;
+  --border-strong: #d2d2d7;
+  --border-hover: #0066cc;
+  --rule: #e0e0e0;
+  --rule-strong: #d2d2d7;
+
+  /* ── High-Contrast Monochrome Ink Tokens ── */
+  --ink: #1d1d1f;
+  --ink-muted: #7a7a7a;
+  --ink-muted-80: #333333;
+  --ink-on-dark: #ffffff;
+  --ink-on-dark-muted: #cccccc;
+
+  --text-primary: #1d1d1f;
+  --text-secondary: #333333;
+  --text-muted: #6e6e73;
+  --text-faint: #7a7a7a;
+  --text-inverse: #ffffff;
+
+  /* ── Inputs ── */
+  --input-bg: #ffffff;
+  --bg-input: var(--input-bg);
+  --input-border: #d2d2d7;
+  --input-border-hover: #7a7a7a;
+
+  /* ── Single Interactive Accent: Action Blue (#0066cc) ── */
+  --accent: #0066cc;
+  --accent-hover: #0055ad;
+  --accent-active: #004791;
+  --accent-focus: #0071e3;
+  --accent-on-dark: #2997ff;
+  --accent-fg: #ffffff;
+  --accent-text: #0066cc;
+  --accent-soft: #eaf3ff;
+  --accent-soft-border: #c9e5ff;
+  --accent-ring: #0071e3;
+
+  /* ── Semantic Signal Tones (flat fill + hairline border, WCAG AA ≥ 4.5:1) ── */
+  --sig-neutral-fg: #333333;  --sig-neutral-bg: #f5f5f7;  --sig-neutral-bd: #e0e0e0;
+  --sig-info-fg: #0066cc;     --sig-info-bg: #eaf3ff;     --sig-info-bd: #c9e5ff;
+  --sig-progress-fg: #0f766e; --sig-progress-bg: #f0fdfa; --sig-progress-bd: #99f6e4;
+  --sig-ok-fg: #166534;       --sig-ok-bg: #f0fdf4;       --sig-ok-bd: #bbf7d0;
+  --sig-warn-fg: #92400e;     --sig-warn-bg: #fffbeb;     --sig-warn-bd: #fde68a;
+  --sig-danger-fg: #b91c1c;   --sig-danger-bg: #fef2f2;   --sig-danger-bd: #fecaca;
+
+  /* ── Elevation: Strictly flat chrome (DESIGN.md permits ONE shadow only on product renders) ── */
+  --elev-0: none;
+  --elev-1: none;
+  --elev-2: none;
+  --elev-3: none;
+  --elev-4: none;
+  --elev-inset: none;
+  --shadow-product: 3px 5px 30px 0 rgba(0, 0, 0, 0.22);
+
+  /* ── Focus ── */
+  --focus-ring: #0071e3;
+  --focus-offset: 2px;
+
+  /* ── Blueprint grid (legacy portal utility compatibility) ── */
+  --grid-line: rgba(29, 29, 31, 0.04);
+  --grid-line-strong: rgba(29, 29, 31, 0.08);
+  --grid-size: 24px;
+  --grid-size-major: 120px;
+  --hatch: rgba(29, 29, 31, 0.06);
+
+  /* ── Radius Scale (DESIGN.md) ── */
+  --r-0: 0px; --r-1: 5px; --r-2: 8px; --r-3: 11px; --r-4: 18px;
+  --radius: 18px;
+  --radius-xs: 5px;
+  --radius-sm: 8px;
+  --radius-md: 11px;
+  --radius-lg: 18px;
+  --radius-input: 11px;
+  --radius-card: 18px;
+  --radius-panel: 18px;
+  --radius-pill: 9999px;
+
+  /* ── Spacing & Motion ── */
+  --dur-1: 160ms; --dur-2: 240ms; --dur-3: 320ms;
+  --ease-out: cubic-bezier(0.165, 0.84, 0.44, 1);
+  --ease-std: cubic-bezier(0.4, 0, 0.6, 1);
+
+  --nav-h: 44px;
+  --subnav-h: 52px;
+  --sidebar-w: 256px;
+  --container-max: 1440px;
+
+  /* ── Scrollbar ── */
+  --scrollbar-track: #f5f5f7;
+  --scrollbar-thumb: #d2d2d7;
+
+  /* ── Core Foundation Aliases (re-pointed to DESIGN.md — single blue accent) ── */
+  --paper: #ffffff;
+  --card: #f5f5f7;
+  --muted: #6e6e73;
+  --line: #e0e0e0;
+  --brand: #0066cc;
+  --brand-hover: #0055ad;
+  --brand-soft: #eaf3ff;
+  /* Legacy alias variables used by older pages — now resolve to Action Blue */
+  --red: var(--accent);
+  --red-hover: var(--accent-hover);
+  --red-soft: var(--accent-soft);
+}
+
+/* ── Dark tile island (DESIGN.md #272729 surface) ── */
+.surface-invert,
+[data-surface="invert"] {
+  color-scheme: dark;
+  --surface: #272729;
+  --surface-alt: #2a2a2c;
+  --bg-card: #272729;
+  --bg-card-hover: #2a2a2c;
+  --text-primary: #ffffff;
+  --text-secondary: #cccccc;
+  --text-muted: #cccccc;
+  --ink: #ffffff;
+  --border-color: #3a3a3d;
+  --border-strong: #515154;
+  --rule: #3a3a3d;
+  --accent-text: #2997ff;
+  --focus-ring: #2997ff;
+  color: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+body {
+  color: var(--text-primary);
+  background: var(--surface);
+  font-family: var(--font-body), "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.44;
+  letter-spacing: -0.022em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Apple-tight headings: weight 600, negative letter-spacing */
+h1, h2, h3, h4 {
+  font-family: var(--font-display), var(--font-body), "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+h1 { line-height: 1.07; }
+h2 { line-height: 1.1; }
+h3 { line-height: 1.19; }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--ink-muted); }
+
+/* Flat surface utility (no glassmorphism, no shadow) */
+.glass {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+tbody tr:hover {
+  background: var(--bg-card-hover);
+}
+
+aside {
+  background: var(--sidebar-bg);
+  border-color: var(--sidebar-border);
+}
+
+@layer utilities {
+  .text-balance { text-wrap: balance; }
+  .tnum { font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.01em; }
+  .product-shadow { box-shadow: var(--shadow-product); }
+}
+
+[data-tone="neutral"]  { --tone-fg: var(--sig-neutral-fg);  --tone-bg: var(--sig-neutral-bg);  --tone-bd: var(--sig-neutral-bd); }
+[data-tone="info"]     { --tone-fg: var(--sig-info-fg);     --tone-bg: var(--sig-info-bg);     --tone-bd: var(--sig-info-bd); }
+[data-tone="progress"] { --tone-fg: var(--sig-progress-fg); --tone-bg: var(--sig-progress-bg); --tone-bd: var(--sig-progress-bd); }
+[data-tone="ok"]       { --tone-fg: var(--sig-ok-fg);       --tone-bg: var(--sig-ok-bg);       --tone-bd: var(--sig-ok-bd); }
+[data-tone="warn"]     { --tone-fg: var(--sig-warn-fg);     --tone-bg: var(--sig-warn-bg);     --tone-bd: var(--sig-warn-bd); }
+[data-tone="danger"]   { --tone-fg: var(--sig-danger-fg);   --tone-bg: var(--sig-danger-bg);   --tone-bd: var(--sig-danger-bd); }
+
+@keyframes spin-fast { to { transform: rotate(360deg); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slide-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slide-in-left { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes slide-in-right { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes pulse-flat { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+@keyframes shake-x {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+.animate-spin-fast { animation: spin-fast 0.6s linear infinite; }
+.animate-fade-in { animation: fade-in 0.18s ease both; }
+.animate-slide-up { animation: slide-up 0.22s var(--ease-out) both; }
+.animate-slide-in-left { animation: slide-in-left 0.24s var(--ease-out) both; }
+.animate-slide-in-right { animation: slide-in-right 0.24s var(--ease-out) both; }
+.animate-pulse-red { animation: pulse-flat 1.8s ease-in-out infinite; }
+.animate-shake { animation: shake-x 0.34s ease-in-out; }
+
+/* Strictly flat skeleton (zero gradients) */
+@layer components {
+  .skeleton {
+    background-color: #ececef;
+    border-radius: var(--radius-sm);
+    animation: pulse-flat 1.5s ease-in-out infinite;
+  }
+}
+
+/* DESIGN.md signature active/press micro-interaction */
+button:not(:disabled):active,
+a[role="button"]:not(:disabled):active {
+  transform: scale(0.95);
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* A4 Print / PDF Formatting for Tax Invoices */
+@page {
+  size: A4;
+  margin: 10mm;
+}
+
+@media print {
+  html, body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .portal-sidebar,
+  aside,
+  header.site-header,
+  footer.site-footer,
+  nav[aria-label="Breadcrumb"],
+  .no-print {
+    display: none !important;
+  }
+
+  main {
+    margin-left: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .invoice-sheet {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .print-exact {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  tr, section, header, footer {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

@@ -8,11 +8,13 @@ export async function GET(req: NextRequest) {
     const category = searchParams.get("category")?.trim();
     const hsnCode = searchParams.get("hsnCode")?.trim();
     const material = searchParams.get("material")?.trim();
+    const brand = searchParams.get("brand")?.trim();
     const finish = searchParams.get("finish")?.trim();
     const q = searchParams.get("q")?.trim();
     const inStock = searchParams.get("inStock") === "true";
     const minPrice = Number(searchParams.get("minPrice") || "0");
     const maxPrice = Number(searchParams.get("maxPrice") || "0");
+    const maxMoq = Number(searchParams.get("maxMoq") || "0");
     const sort = searchParams.get("sort")?.trim() || "newest";
     const page = Math.max(1, Number(searchParams.get("page") || "1"));
     const limit = Math.min(50, Math.max(1, Number(searchParams.get("limit") || "12")));
@@ -20,6 +22,7 @@ export async function GET(req: NextRequest) {
     const variantFilter: Prisma.ProductVariantWhereInput = {
       isActive: true,
       ...(inStock ? { stockPacks: { gt: 0 } } : {}),
+      ...(maxMoq > 0 ? { moqPacks: { lte: maxMoq } } : {}),
       ...(minPrice > 0 || maxPrice > 0
         ? {
             baseBuyerPrice: {
@@ -31,7 +34,7 @@ export async function GET(req: NextRequest) {
     };
 
     const hasVariantFilter =
-      inStock || minPrice > 0 || maxPrice > 0;
+      inStock || maxMoq > 0 || minPrice > 0 || maxPrice > 0;
 
     const where: Prisma.ProductWhereInput = {
       isActive: true,
@@ -45,6 +48,7 @@ export async function GET(req: NextRequest) {
         : {}),
       ...(hsnCode ? { hsnCode: { startsWith: hsnCode } } : {}),
       ...(material ? { material: { contains: material, mode: "insensitive" } } : {}),
+      ...(brand ? { brand: { contains: brand, mode: "insensitive" } } : {}),
       ...(finish ? { finish: { contains: finish, mode: "insensitive" } } : {}),
       ...(hasVariantFilter ? { variants: { some: variantFilter } } : {}),
       ...(q

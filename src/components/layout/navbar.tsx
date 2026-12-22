@@ -4,11 +4,13 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, Search, ShoppingBag, User, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { DropplyLogo } from "@/components/brand/dropply-logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/input";
 import { useCartDrawer } from "@/components/cart/cart-context";
+import { SPRING_SNAPPY } from "@/lib/motion";
 import { MobileNav, type NavCategoryLink } from "./mobile-nav";
 
 const CATEGORY_LINKS: NavCategoryLink[] = [
@@ -44,10 +46,18 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchVal, setSearchVal] = useState("");
+  const [scrolled, setScrolled] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const router = useRouter();
   const { user, itemCount, openCart } = useCartDrawer();
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -88,7 +98,13 @@ export function Navbar() {
 
   return (
     <>
-      <header className="site-header sticky top-0 z-[9990] border-b border-[var(--border)] bg-[var(--surface)]/90 backdrop-blur-md font-store print:hidden">
+      <header
+        className={`site-header sticky top-0 z-[9990] border-b font-store transition-colors duration-200 print:hidden ${
+          scrolled
+            ? "border-[var(--border)] bg-[var(--surface)]/95 shadow-sm backdrop-blur-md"
+            : "border-[var(--border-soft)] bg-[var(--surface)]"
+        }`}
+      >
         <nav
           aria-label="Main navigation"
           className="mx-auto flex h-14 max-w-page items-center justify-between gap-4 px-4 md:px-6 lg:px-8"
@@ -109,11 +125,18 @@ export function Navbar() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className={`relative whitespace-nowrap py-1 text-14 font-normal transition-colors hover:text-[var(--accent)] ${
+                    className={`relative whitespace-nowrap py-1.5 text-14 font-normal transition-colors hover:text-[var(--accent)] ${
                       active ? "font-semibold text-[var(--accent)]" : "text-[var(--ink-muted-80)]"
                     }`}
                   >
                     {link.label}
+                    {active && (
+                      <motion.span
+                        layoutId="nav-active-underline"
+                        transition={SPRING_SNAPPY}
+                        className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-[var(--accent)]"
+                      />
+                    )}
                   </Link>
                 </li>
               );
@@ -121,11 +144,18 @@ export function Navbar() {
             <li>
               <Link
                 href="/products"
-                className={`relative whitespace-nowrap py-1 text-14 font-normal transition-colors hover:text-[var(--accent)] ${
+                className={`relative whitespace-nowrap py-1.5 text-14 font-normal transition-colors hover:text-[var(--accent)] ${
                   pathname.startsWith("/products") ? "font-semibold text-[var(--accent)]" : "text-[var(--ink-muted-80)]"
                 }`}
               >
                 All Products
+                {pathname.startsWith("/products") && (
+                  <motion.span
+                    layoutId="nav-active-underline"
+                    transition={SPRING_SNAPPY}
+                    className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-[var(--accent)]"
+                  />
+                )}
               </Link>
             </li>
           </ul>
@@ -160,9 +190,15 @@ export function Navbar() {
             >
               <ShoppingBag size={18} strokeWidth={1.75} />
               {itemCount > 0 && (
-                <span className="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--accent)] px-1 text-[10px] font-semibold leading-none text-white tnum">
+                <motion.span
+                  key={itemCount}
+                  initial={{ scale: 0.7 }}
+                  animate={{ scale: 1 }}
+                  transition={SPRING_SNAPPY}
+                  className="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--accent)] px-1 text-[10px] font-semibold leading-none text-white tnum"
+                >
                   {itemCount > 99 ? "99+" : itemCount}
-                </span>
+                </motion.span>
               )}
             </button>
 
@@ -180,27 +216,35 @@ export function Navbar() {
           </div>
         </nav>
 
-        {/* Expandable Flat Search Bar */}
-        {searchOpen && (
-          <div className="border-t border-[var(--border-soft)] bg-[var(--surface-alt)] px-4 py-3 md:px-6">
-            <form
-              onSubmit={handleSearchSubmit}
-              className="mx-auto flex max-w-narrow items-center gap-2.5"
-              role="search"
-              aria-label="Search wholesale catalog"
+        {/* Expandable Search Bar */}
+        <AnimatePresence>
+          {searchOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={SPRING_SNAPPY}
+              className="border-t border-[var(--border-soft)] bg-[var(--surface-alt)] px-4 py-3 md:px-6"
             >
-              <SearchInput
-                autoFocus
-                value={searchVal}
-                onChange={(e) => setSearchVal(e.target.value)}
-                placeholder="Search hardware, plywood fittings, sanitaryware, SKU or HSN..."
-              />
-              <Button type="submit" variant="primary" size="md">
-                Search
-              </Button>
-            </form>
-          </div>
-        )}
+              <form
+                onSubmit={handleSearchSubmit}
+                className="mx-auto flex max-w-narrow items-center gap-2.5"
+                role="search"
+                aria-label="Search wholesale catalog"
+              >
+                <SearchInput
+                  autoFocus
+                  value={searchVal}
+                  onChange={(e) => setSearchVal(e.target.value)}
+                  placeholder="Search hardware, plywood fittings, sanitaryware, SKU or HSN..."
+                />
+                <Button type="submit" variant="primary" size="md">
+                  Search
+                </Button>
+              </form>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
 
       <MobileNav

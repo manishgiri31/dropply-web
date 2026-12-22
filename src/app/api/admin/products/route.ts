@@ -3,6 +3,7 @@ import * as XLSX from "xlsx";
 import { prisma } from "@/lib/db/prisma";
 import { requireAuth } from "@/lib/auth/rbac";
 import { generateDefaultMarginPricing } from "@/lib/pricing/slab";
+import { uploadProductImage } from "@/lib/storage/r2";
 
 export async function GET() {
   const guard = await requireAuth(["ADMIN", "SUPER_ADMIN"]);
@@ -128,8 +129,33 @@ export async function POST(req: NextRequest) {
     const formData = await req.formData();
     const file = formData.get("file");
     const defaultSupplierId = String(formData.get("supplierId") || "");
+    const forceDropplyBrand = String(formData.get("forceDropplyBrand") ?? "true") !== "false";
+    const autoGenerateSku = String(formData.get("autoGenerateSku") ?? "true") !== "false";
+    const rawPrefix = String(formData.get("skuPrefix") || "DR")
+      .trim()
+      .toUpperCase()
+      .replace(/[^A-Z0-9-]/g, "");
+    const skuPrefix = rawPrefix || "DR";
+
     if (!(file instanceof File)) {
       return NextResponse.json({ error: "Excel/CSV file is required" }, { status: 400 });
+    }
+
+    const uploadedImageFiles = formData
+      .getAll("imageFiles")
+      .filter((entry): entry is File => entry instanceof File && entry.size > 0);
+
+    const imageFileMap = new Map<string, File[]>();
+    for (const imgFile of uploadedImageFiles) {
+      const fullLower = imgFile.name.trim().toLowerCase();
+      const baseLower = fullLower.replace(/\.[^.]+$/, "");
+      // Also match base names with trailing -1, -2, _1, _2 stripped
+      const skuStem = baseLower.replace(/[-_]\d+$/, "");
+      for (const key of [fullLower, baseLower, skuStem]) {
+        const list = imageFileMap.get(key) || [];
+        if (!list.includes(imgFile)) list.push(imgFile);
+        imageFileMap.set(key, list);
+      }
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
@@ -153,19 +179,39 @@ export async function POST(req: NextRequest) {
     }
 
     let imported = 0;
+    let imagesUploaded = 0;
     const errors: string[] = [];
 
     for (const [idx, row] of rows.entries()) {
-      const sku = String(row.sku || row.SKU || "").trim();
-      const name = String(row.name || row.Name || "").trim();
       const hsnCode = String(row.hsnCode || row.HSN || fallbackCat.hsnDefault || "8302").trim();
+      const rawSku = String(row.sku || row.SKU || "").trim().toUpperCase();
+      let sku = rawSku;
+      if (!sku) {
+        const hsnPart = hsnCode.replace(/[^A-Z0-9]/gi, "").slice(0, 4) || "GEN";
+        sku = `${skuPrefix}-${hsnPart}-${String(idx + 1).padStart(3, "0")}`;
+      } else if (autoGenerateSku && !sku.startsWith(`${skuPrefix}-`)) {
+        sku = `${skuPrefix}-${sku.replace(/[^A-Z0-9-]/g, "")}`;
+      }
+
+      const name = String(row.name || row.Name || "").trim();
       const gstRate = Number(row.gstRate || row.GST || 18);
       const supplierPrice = Number(row.supplierPrice || row.Rate || 0);
       const weightGrams = Number(row.weightGrams || row.Weight || 1000);
       const packLabel = String(row.packLabel || "Master Box of 10 Pcs").trim();
+      const brand = forceDropplyBrand
+        ? "Dropply"
+        : String(row.brand || row.Brand || "Dropply").trim();
+      const material = String(row.material || row.Material || "Standard").trim();
+      const finish = row.finish || row.Finish ? String(row.finish || row.Finish).trim() : undefined;
+      const description =
+        row.description || row.Description
+          ? String(row.description || row.Description).trim()
+          : undefined;
+      const mrpRaw = Number(row.mrp || row.MRP || 0);
+      const mrp = Number.isFinite(mrpRaw) && mrpRaw > 0 ? mrpRaw : undefined;
 
-      if (!sku || !name || supplierPrice <= 0) {
-        errors.push(`Row ${idx + 2}: missing sku, name, or valid supplierPrice`);
+      if (!name || supplierPrice <= 0) {
+        errors.push(`Row ${idx + 2}: missing name or valid supplierPrice`);
         continue;
       }
 
@@ -180,19 +226,160 @@ export async function POST(req: NextRequest) {
       const pricing = generateDefaultMarginPricing(supplierPrice, margin);
       const slug = `${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${sku.toLowerCase()}`;
 
+      // Collect image buffers from uploaded imageFiles or external imageUrl/images columns
+      const imageCandidates: Array<{ buffer: Buffer; fileName: string; mimeType: string }> = [];
+
+      const matchedLocalFiles = new Set<File>();
+      const explicitFileNames = String(row.imageFile || row.imageFilename || "")
+        .split(/[|,]/)
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean);
+      for (const fname of explicitFileNames) {
+        for (const f of imageFileMap.get(fname) || []) matchedLocalFiles.add(f);
+      }
+      for (const key of [sku.toLowerCase(), rawSku.toLowerCase()].filter(Boolean)) {
+        for (const f of imageFileMap.get(key) || []) matchedLocalFiles.add(f);
+      }
+
+      for (const f of Array.from(matchedLocalFiles).slice(0, 5)) {
+        imageCandidates.push({
+          buffer: Buffer.from(await f.arrayBuffer()),
+          fileName: f.name,
+          mimeType: f.type || "image/webp",
+        });
+      }
+
+      const rawUrls = String(row.imageUrl || row.imageUrls || row.images || "")
+        .split(/[|,]/)
+        .map((s) => s.trim())
+        .filter((s) => /^https?:\/\//i.test(s));
+
+      for (const url of rawUrls.slice(0, Math.max(0, 5 - imageCandidates.length))) {
+        try {
+          const imgRes = await fetch(url, {
+            signal: AbortSignal.timeout(10000),
+            headers: { "User-Agent": "DropplyImporter/1.0" },
+          });
+          if (!imgRes.ok) {
+            errors.push(`Row ${idx + 2} (${sku}): image fetch HTTP ${imgRes.status} for ${url}`);
+            continue;
+          }
+          const ct = imgRes.headers.get("content-type") || "";
+          if (!ct.startsWith("image/") && !ct.includes("octet-stream")) {
+            errors.push(`Row ${idx + 2} (${sku}): URL is not an image (${ct})`);
+            continue;
+          }
+          const arrBuf = await imgRes.arrayBuffer();
+          if (arrBuf.byteLength === 0 || arrBuf.byteLength > 10 * 1024 * 1024) {
+            errors.push(`Row ${idx + 2} (${sku}): image empty or exceeds 10MB`);
+            continue;
+          }
+          const urlName = url.split("/").pop()?.split("?")[0] || `${sku.toLowerCase()}.webp`;
+          imageCandidates.push({
+            buffer: Buffer.from(arrBuf),
+            fileName: urlName,
+            mimeType: ct || "image/webp",
+          });
+        } catch (imgErr) {
+          errors.push(
+            `Row ${idx + 2} (${sku}): image download failed (${
+              imgErr instanceof Error ? imgErr.message : "unknown error"
+            })`
+          );
+        }
+      }
+
+      const uploadedRecords: Array<{
+        imageUrl: string;
+        mediumUrl: string;
+        thumbnailUrl: string;
+        key: string;
+        fileName: string;
+        fileSize: number;
+        mimeType: string;
+      }> = [];
+
+      const stamp = Date.now().toString(36);
+      for (const [imgIdx, candidate] of imageCandidates.entries()) {
+        try {
+          const baseKey = `products/${sku.toLowerCase()}/${stamp}-${imgIdx}`;
+          const uploaded = await uploadProductImage(candidate.buffer, {
+            orig: `${baseKey}-orig.webp`,
+            med: `${baseKey}-med.webp`,
+            thumb: `${baseKey}-thumb.webp`,
+          });
+          uploadedRecords.push({
+            imageUrl: uploaded.original.url,
+            mediumUrl: uploaded.medium.url,
+            thumbnailUrl: uploaded.thumbnail.url,
+            key: uploaded.original.key,
+            fileName: candidate.fileName,
+            fileSize: uploaded.original.size,
+            mimeType: "image/webp",
+          });
+          imagesUploaded++;
+        } catch (upErr) {
+          errors.push(
+            `Row ${idx + 2} (${sku}): R2 upload failed (${
+              upErr instanceof Error ? upErr.message : "R2 error"
+            })`
+          );
+        }
+      }
+
+      const imageUrls = uploadedRecords.map((r) => r.mediumUrl || r.imageUrl);
+
       await prisma.product.upsert({
         where: { sku },
-        update: { name, hsnCode, gstRate, categoryId: cat.id },
+        update: {
+          name,
+          hsnCode,
+          gstRate,
+          brand,
+          material,
+          ...(finish !== undefined ? { finish } : {}),
+          ...(description !== undefined ? { description } : {}),
+          ...(mrp !== undefined ? { mrp } : {}),
+          categoryId: cat.id,
+          ...(imageUrls.length > 0
+            ? {
+                images: imageUrls,
+                productImages: {
+                  deleteMany: {},
+                  create: uploadedRecords.map((rec, i) => ({
+                    ...rec,
+                    isPrimary: i === 0,
+                    sortOrder: i,
+                  })),
+                },
+              }
+            : {}),
+        },
         create: {
           sku,
           slug,
           name,
           hsnCode,
           gstRate,
-          brand: String(row.brand || "Dropply Trade").trim(),
-          material: String(row.material || "Standard").trim(),
+          brand,
+          material,
+          finish,
+          description,
+          mrp,
+          images: imageUrls,
           categoryId: cat.id,
           supplierId: fallbackSupplier.id,
+          ...(uploadedRecords.length > 0
+            ? {
+                productImages: {
+                  create: uploadedRecords.map((rec, i) => ({
+                    ...rec,
+                    isPrimary: i === 0,
+                    sortOrder: i,
+                  })),
+                },
+              }
+            : {}),
           variants: {
             create: {
               variantSku: `${sku}-BX1`,
@@ -211,7 +398,13 @@ export async function POST(req: NextRequest) {
       imported++;
     }
 
-    return NextResponse.json({ ok: true, imported, totalRows: rows.length, errors });
+    return NextResponse.json({
+      ok: true,
+      imported,
+      imagesUploaded,
+      totalRows: rows.length,
+      errors,
+    });
   } catch (err) {
     console.error("Bulk Excel import error:", err);
     return NextResponse.json({ error: "Import failed" }, { status: 500 });

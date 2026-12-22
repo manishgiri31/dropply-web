@@ -1,17 +1,31 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Trash2, ShieldCheck, ArrowRight, ShoppingCart, Truck, Plus, Minus } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import {
+  Trash2,
+  ShieldCheck,
+  ArrowRight,
+  ShoppingCart,
+  Truck,
+  Plus,
+  Minus,
+  Package,
+  RotateCcw,
+} from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { TechnicalLabel } from "@/components/ui/technical";
 import { toast } from "@/components/ui/toast";
+import { useCartDrawer } from "@/components/cart/cart-context";
+import { SPRING_SNAPPY } from "@/lib/motion";
 import { formatCurrency } from "@/lib/utils";
 import { roundToPaise } from "@/lib/pricing/round";
 
@@ -22,15 +36,20 @@ interface CartItemView {
   productName: string;
   supplierName: string;
   packLabel: string;
+  sizeSpec?: string | null;
   hsnCode: string;
   gstRate: number;
   moqPacks: number;
+  stockPacks: number;
   packsQty: number;
   buyerUnitPrice: number;
+  baseBuyerPrice: number;
   tierLabel: string;
+  savingsPercent: number;
   lineSubtotal: number;
   lineGstAmount: number;
   lineTotal: number;
+  image: string | null;
 }
 
 interface CartPayload {
@@ -59,45 +78,77 @@ interface CartPayload {
 
 export default function BuyerCartPage() {
   const router = useRouter();
+  const { refreshCart } = useCartDrawer();
   const [cart, setCart] = useState<CartPayload | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [mutatingId, setMutatingId] = useState<string | null>(null);
   const [paymentMode, setPaymentMode] = useState<
     "FULL_100" | "ADVANCE_20" | "UPI_MANUAL"
   >("FULL_100");
   const [placing, setPlacing] = useState(false);
 
-  async function loadCart() {
-    const res = await fetch("/api/cart");
-    if (res.ok) {
+  const loadCart = useCallback(async () => {
+    setLoadError(false);
+    try {
+      const res = await fetch("/api/cart", { cache: "no-store" });
+      if (res.status === 401) {
+        router.push("/login?next=/buyer/cart");
+        return;
+      }
+      if (!res.ok) {
+        setLoadError(true);
+        return;
+      }
       setCart(await res.json());
+    } catch {
+      setLoadError(true);
     }
-  }
+  }, [router]);
 
   useEffect(() => {
     loadCart();
-  }, []);
+  }, [loadCart]);
 
   async function updateQty(variantId: string, packsQty: number) {
-    const res = await fetch("/api/cart", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ variantId, packsQty }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      toast.error("Quantity update failed", data.error || "Check MOQ or stock.");
-    } else {
-      setCart(data);
+    setMutatingId(variantId);
+    try {
+      const res = await fetch("/api/cart", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ variantId, packsQty }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error("Quantity update failed", data.error || "Check MOQ or stock.");
+      } else {
+        setCart(data);
+        await refreshCart();
+      }
+    } catch {
+      toast.error("Network error", "Could not update quantity.");
+    } finally {
+      setMutatingId(null);
     }
   }
 
-  async function removeItem(variantId: string) {
-    const res = await fetch(
-      `/api/cart?variantId=${encodeURIComponent(variantId)}`,
-      { method: "DELETE" }
-    );
-    if (res.ok) {
-      setCart(await res.json());
-      toast.info("Removed from cart");
+  async function removeItem(variantId: string, name: string) {
+    setMutatingId(variantId);
+    try {
+      const res = await fetch(
+        `/api/cart?variantId=${encodeURIComponent(variantId)}`,
+        { method: "DELETE" }
+      );
+      if (res.ok) {
+        setCart(await res.json());
+        await refreshCart();
+        toast.info("Removed from cart", name);
+      } else {
+        toast.error("Remove failed", "Could not remove item from cart.");
+      }
+    } catch {
+      toast.error("Network error", "Could not remove item.");
+    } finally {
+      setMutatingId(null);
     }
   }
 
@@ -152,10 +203,10 @@ export default function BuyerCartPage() {
       : cart?.grandTotal ?? 0;
 
   return (
-    <div className="mx-seller flex min-h-screen flex-col bg-[#F5F5F7] text-mx-black">
+    <div className="flex min-h-screen flex-col bg-[var(--surface-alt)] text-[var(--ink)]">
       <Navbar />
 
-      <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 md:px-8">
+      <main id="main" className="mx-auto w-full max-w-page flex-1 px-4 py-8 pb-28 md:px-6 lg:px-8">
         <PageHeader
           eyebrow="B2B CHECKOUT"
           title="Wholesale Cart"
@@ -167,10 +218,21 @@ export default function BuyerCartPage() {
           ]}
         />
 
-        {!cart ? (
+        {loadError ? (
+          <EmptyState
+            icon={RotateCcw}
+            title="Could not load your cart"
+            description="There was a temporary issue loading your wholesale cart."
+            action={
+              <Button variant="primary" onClick={loadCart}>
+                Retry
+              </Button>
+            }
+          />
+        ) : !cart ? (
           <div className="grid gap-6 lg:grid-cols-12">
-            <div className="skeleton h-64 lg:col-span-8" />
-            <div className="skeleton h-80 lg:col-span-4" />
+            <div className="skeleton h-64 rounded-[18px] lg:col-span-8" />
+            <div className="skeleton h-80 rounded-[18px] lg:col-span-4" />
           </div>
         ) : cart.items.length === 0 ? (
           <EmptyState
@@ -178,7 +240,7 @@ export default function BuyerCartPage() {
             title="Your B2B cart is empty"
             description="Browse box-packed hardware, fasteners, plywood, and sanitaryware to build your wholesale order."
             action={
-              <Button asChild variant="brand" size="md" iconRight={<ArrowRight size={15} />}>
+              <Button asChild variant="primary" size="md" iconRight={<ArrowRight size={15} />}>
                 <Link href="/products">Browse Wholesale Catalog</Link>
               </Button>
             }
@@ -187,124 +249,168 @@ export default function BuyerCartPage() {
           <div className="grid gap-6 lg:grid-cols-12">
             {/* Left Column: Items & Supplier Split */}
             <div className="space-y-4 lg:col-span-8">
-              {cart.items.map((item) => (
-                <Card key={item.cartItemId} pad="md">
-                  <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <TechnicalLabel>
-                          HSN {item.hsnCode} · {item.gstRate}% GST
-                        </TechnicalLabel>
-                        <span
-                          data-tone="ok"
-                          className="rounded-sm border border-[var(--tone-bd)] bg-[var(--tone-bg)] px-2 py-0.5 text-12 font-semibold text-[var(--tone-fg)]"
-                        >
-                          {item.tierLabel}
-                        </span>
-                      </div>
+              <AnimatePresence initial={false}>
+                {cart.items.map((item) => {
+                  const isBusy = mutatingId === item.variantId;
+                  const canDecrease = item.packsQty > item.moqPacks;
+                  const canIncrease = item.packsQty < item.stockPacks;
+                  const hasDiscount = item.buyerUnitPrice < item.baseBuyerPrice;
 
-                      <Link
-                        href={`/products/${item.productSlug}`}
-                        className="mt-2 block text-base font-semibold text-mx-black hover:text-mx-red"
-                      >
-                        {item.productName}
-                      </Link>
-                      <p className="mt-0.5 text-xs text-[var(--muted)]">
-                        {item.packLabel} · Supplier: {item.supplierName}
-                      </p>
-                      <p className="mt-1 tnum text-xs font-semibold text-mx-black">
-                        {formatCurrency(item.buyerUnitPrice)} / box + GST
-                      </p>
-                    </div>
+                  return (
+                    <motion.div
+                      key={item.cartItemId}
+                      layout
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: isBusy ? 0.65 : 1, y: 0 }}
+                      exit={{ opacity: 0, x: -24 }}
+                      transition={SPRING_SNAPPY}
+                    >
+                      <Card pad="md" className="bg-[var(--surface)]">
+                        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                          <div className="flex min-w-0 items-start gap-4">
+                            <Link
+                              href={`/products/${item.productSlug}`}
+                              className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-[var(--border-soft)] bg-[var(--surface-alt)] p-2"
+                            >
+                              {item.image ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={item.image}
+                                  alt={item.productName}
+                                  className="h-full w-full object-contain"
+                                />
+                              ) : (
+                                <Package size={24} className="text-[var(--ink-muted)]" />
+                              )}
+                            </Link>
 
-                    <div className="flex items-center gap-4">
-                      <div className="flex items-center rounded-sm border border-[var(--line)] bg-white">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            updateQty(
-                              item.variantId,
-                              Math.max(item.moqPacks, item.packsQty - item.moqPacks)
-                            )
-                          }
-                          className="grid h-9 w-9 place-items-center hover:bg-[#F5F5F7]"
-                        >
-                          <Minus size={14} />
-                        </button>
-                        <span className="tnum w-10 text-center text-sm font-semibold">
-                          {item.packsQty}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            updateQty(item.variantId, item.packsQty + item.moqPacks)
-                          }
-                          className="grid h-9 w-9 place-items-center hover:bg-[#F5F5F7]"
-                        >
-                          <Plus size={14} />
-                        </button>
-                      </div>
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <TechnicalLabel>
+                                  HSN {item.hsnCode} · {item.gstRate}% GST
+                                </TechnicalLabel>
+                                <Badge variant="tone" tone={hasDiscount ? "ok" : "neutral"} shape="rect">
+                                  {item.tierLabel}
+                                  {item.savingsPercent > 0 ? ` · ${item.savingsPercent}% off` : ""}
+                                </Badge>
+                              </div>
 
-                      <div className="min-w-[100px] text-right">
-                        <p className="tnum text-sm font-semibold text-mx-black">
-                          {formatCurrency(item.lineSubtotal)}
-                        </p>
-                        <p className="tnum text-[11px] text-[var(--muted)]">
-                          +{formatCurrency(item.lineGstAmount)} GST
-                        </p>
-                      </div>
+                              <Link
+                                href={`/products/${item.productSlug}`}
+                                className="mt-2 block text-base font-semibold text-[var(--ink)] hover:text-[var(--accent)]"
+                              >
+                                {item.productName}
+                              </Link>
+                              <p className="mt-0.5 text-12 text-[var(--muted)]">
+                                {item.packLabel}
+                                {item.sizeSpec ? ` · ${item.sizeSpec}` : ""} · MOQ {item.moqPacks} · Supplier: {item.supplierName}
+                              </p>
+                              <p className="mt-1 tnum text-12 font-semibold text-[var(--ink)]">
+                                {formatCurrency(item.buyerUnitPrice)} / box + GST
+                                {hasDiscount && (
+                                  <span className="ml-1.5 font-normal line-through text-[var(--muted)]">
+                                    {formatCurrency(item.baseBuyerPrice)}
+                                  </span>
+                                )}
+                              </p>
+                            </div>
+                          </div>
 
-                      <button
-                        type="button"
-                        onClick={() => removeItem(item.variantId)}
-                        className="rounded-sm p-2 text-[var(--muted)] transition-colors hover:bg-red-50 hover:text-[var(--sig-danger-fg)]"
-                        aria-label="Remove item"
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    </div>
-                  </div>
-                </Card>
-              ))}
+                          <div className="flex items-center justify-between gap-4 sm:justify-end">
+                            <div className="flex items-center rounded-pill border border-[var(--border)] bg-[var(--surface)]">
+                              <button
+                                type="button"
+                                disabled={isBusy || !canDecrease}
+                                onClick={() => updateQty(item.variantId, item.packsQty - 1)}
+                                aria-label={`Decrease quantity for ${item.productName}`}
+                                className="grid h-9 w-9 place-items-center rounded-l-pill hover:bg-[var(--surface-alt)] disabled:opacity-35"
+                              >
+                                <Minus size={14} />
+                              </button>
+                              <span className="tnum w-10 text-center text-14 font-semibold">
+                                {item.packsQty}
+                              </span>
+                              <button
+                                type="button"
+                                disabled={isBusy || !canIncrease}
+                                onClick={() => updateQty(item.variantId, item.packsQty + 1)}
+                                aria-label={`Increase quantity for ${item.productName}`}
+                                className="grid h-9 w-9 place-items-center rounded-r-pill hover:bg-[var(--surface-alt)] disabled:opacity-35"
+                              >
+                                <Plus size={14} />
+                              </button>
+                            </div>
+
+                            <div className="min-w-[100px] text-right">
+                              <p className="tnum text-14 font-semibold text-[var(--ink)]">
+                                {formatCurrency(item.lineSubtotal)}
+                              </p>
+                              <p className="tnum text-11 text-[var(--muted)]">
+                                +{formatCurrency(item.lineGstAmount)} GST
+                              </p>
+                            </div>
+
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => removeItem(item.variantId, item.productName)}
+                              className="rounded-full p-2 text-[var(--muted)] transition-colors hover:bg-[var(--sig-danger-bg)] hover:text-[var(--sig-danger-fg)]"
+                              aria-label={`Remove ${item.productName}`}
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          </div>
+                        </div>
+                      </Card>
+                    </motion.div>
+                  );
+                })}
+              </AnimatePresence>
 
               {/* Multi-Supplier Dropship Split */}
-              <Card pad="md">
-                <div className="flex items-center gap-2 text-sm font-semibold text-mx-black">
-                  <Truck size={16} className="text-mx-red" />
+              <Card pad="md" className="bg-[var(--surface)]">
+                <div className="flex items-center gap-2 text-14 font-semibold text-[var(--ink)]">
+                  <Truck size={16} className="text-[var(--accent)]" />
                   Dropship Dispatch Split ({cart.supplierGroups.length} Warehouse
                   {cart.supplierGroups.length > 1 ? "s" : ""})
                 </div>
-                <div className="mt-3 space-y-2 text-xs">
+                <div className="mt-3 space-y-2 text-12">
                   {cart.supplierGroups.map((g) => (
                     <div
                       key={g.supplierId}
-                      className="flex items-center justify-between rounded-sm border border-[var(--border-subtle)] bg-[#FAFAFB] px-3.5 py-2.5"
+                      className="flex items-center justify-between rounded-[10px] border border-[var(--border-soft)] bg-[var(--surface-alt)] px-3.5 py-2.5"
                     >
                       <span>
-                        <span className="font-semibold text-mx-black">
+                        <span className="font-semibold text-[var(--ink)]">
                           {g.supplierName}
                         </span>{" "}
                         · {g.itemsCount} SKU · {g.weightKg} kg
                       </span>
-                      <span className="tnum font-semibold text-mx-black">
+                      <span className="tnum font-semibold text-[var(--ink)]">
                         Freight: {formatCurrency(g.shippingCost)}
                       </span>
                     </div>
                   ))}
                 </div>
               </Card>
+
+              <div>
+                <Link href="/products" className="text-13 font-semibold text-[var(--accent)] hover:underline">
+                  &larr; Continue Shopping
+                </Link>
+              </div>
             </div>
 
             {/* Right Column: Tax Breakdown & Payment Mode */}
             <div className="lg:col-span-4">
-              <Card pad="lg" elevation="raised">
-                <h2 className="text-base font-semibold text-mx-black">
+              <Card pad="lg" elevation="raised" className="sticky top-20 bg-[var(--surface)]">
+                <h2 className="text-base font-semibold text-[var(--ink)]">
                   GST &amp; Order Summary
                 </h2>
-                <div className="mt-4 space-y-2 text-xs text-[var(--muted)]">
+                <div className="mt-4 space-y-2 text-13 text-[var(--muted)]">
                   <div className="flex justify-between">
                     <span>Taxable Subtotal</span>
-                    <span className="tnum font-semibold text-mx-black">
+                    <span className="tnum font-semibold text-[var(--ink)]">
                       {formatCurrency(cart.subtotal)}
                     </span>
                   </div>
@@ -335,14 +441,14 @@ export default function BuyerCartPage() {
                       <span className="tnum">−{formatCurrency(cart.totalSavings)}</span>
                     </div>
                   )}
-                  <div className="flex justify-between border-t border-[var(--line)] pt-3 text-base font-semibold text-mx-black">
+                  <div className="flex justify-between border-t border-[var(--border)] pt-3 text-base font-semibold text-[var(--ink)]">
                     <span>Grand Total</span>
                     <span className="tnum">{formatCurrency(cart.grandTotal)}</span>
                   </div>
                 </div>
 
                 <div className="mt-5 space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-mx-black">
+                  <p className="text-12 font-semibold uppercase tracking-wider text-[var(--ink)]">
                     Payment Mode
                   </p>
                   {(
@@ -354,10 +460,10 @@ export default function BuyerCartPage() {
                   ).map(([mode, label]) => (
                     <label
                       key={mode}
-                      className={`flex cursor-pointer items-center gap-2.5 rounded-sm border px-3 py-2.5 text-xs transition-colors ${
+                      className={`flex cursor-pointer items-center gap-2.5 rounded-[10px] border px-3 py-2.5 text-12 transition-colors ${
                         paymentMode === mode
-                          ? "border-mx-red bg-mx-red/5 font-semibold text-mx-black"
-                          : "border-[var(--line)] bg-white text-[var(--muted)] hover:border-mx-black"
+                          ? "border-[var(--accent)] bg-[var(--accent-soft)] font-semibold text-[var(--ink)]"
+                          : "border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] hover:border-[var(--border-strong)]"
                       }`}
                     >
                       <input
@@ -373,13 +479,13 @@ export default function BuyerCartPage() {
                 </div>
 
                 <Button
-                  variant="brand"
+                  variant="primary"
                   size="lg"
                   block
                   loading={placing}
                   onClick={handleCheckout}
                   icon={<ShieldCheck size={16} />}
-                  className="mt-5 rounded-sm font-semibold"
+                  className="mt-5 font-semibold"
                 >
                   Place Order · {formatCurrency(payableNow)}
                 </Button>
@@ -388,6 +494,23 @@ export default function BuyerCartPage() {
           </div>
         )}
       </main>
+
+      {/* Sticky Mobile Checkout Bar */}
+      {cart && cart.items.length > 0 && (
+        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-[var(--border)] bg-[var(--surface)]/95 px-4 py-2.5 backdrop-blur-md lg:hidden print:hidden">
+          <div>
+            <div className="tnum text-16 font-semibold text-[var(--ink)]">
+              {formatCurrency(payableNow)}
+            </div>
+            <div className="text-11 text-[var(--muted)]">
+              {cart.items.length} SKU(s) · incl. GST
+            </div>
+          </div>
+          <Button variant="primary" size="md" loading={placing} onClick={handleCheckout}>
+            Place Order
+          </Button>
+        </div>
+      )}
 
       <Footer />
     </div>

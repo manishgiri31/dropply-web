@@ -7,6 +7,8 @@ import { BuyerShell } from "@/components/buyer/buyer-shell";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/field";
 import { toast } from "@/components/ui/toast";
 import { formatCurrency } from "@/lib/utils";
 
@@ -111,48 +113,64 @@ export default function PayUpiPage({
         description={`Pay ${formatCurrency(amount)} via UPI and upload your UTR receipt for instant admin reconciliation.`}
       />
       <div className="grid gap-6 md:grid-cols-[320px_1fr]">
-        <Card className="p-6 text-center space-y-3">
-          <div className="flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-wider text-neutral-700">
-            <QrCode className="h-4 w-4" /> Scan Official QR
+        <Card className="space-y-3 bg-[var(--surface)] p-6 text-center">
+          <div className="flex items-center justify-center gap-2 text-12 font-semibold uppercase tracking-wider text-[var(--ink)]">
+            <QrCode className="h-4 w-4 text-[var(--accent)]" /> Scan Official QR
           </div>
-          {qrUrl && <img src={qrUrl} alt="Dropply UPI QR" className="mx-auto rounded border p-2" />}
-          <div className="font-mono text-xs text-neutral-700">{upiVpa}</div>
-          <div className="font-mono text-lg font-bold text-neutral-900">{formatCurrency(amount)}</div>
+          {qrUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={qrUrl} alt="Dropply UPI QR" className="mx-auto rounded-[12px] border border-[var(--border)] bg-white p-2" />
+          )}
+          <div className="font-mono text-12 text-[var(--muted)]">{upiVpa}</div>
+          <div className="tnum font-mono text-xl font-semibold text-[var(--ink)]">{formatCurrency(amount)}</div>
         </Card>
 
-        <Card className="p-6">
+        <Card className="bg-[var(--surface)] p-6">
           <form onSubmit={handleSubmit} className="space-y-4">
-            <input
-              required
-              placeholder="12-digit UTR / UPI Reference Number"
-              value={form.utrNumber}
-              onChange={(e) => setForm({ ...form, utrNumber: e.target.value })}
-              className="w-full rounded-md border border-neutral-300 px-3 py-2 font-mono text-sm"
-            />
-            <div className="grid gap-3 sm:grid-cols-2">
-              <input
+            <div>
+              <Label required htmlFor="upi-utr">12-Digit UTR / UPI Reference Number</Label>
+              <Input
+                id="upi-utr"
                 required
-                placeholder="Payer Name"
-                value={form.payerName}
-                onChange={(e) => setForm({ ...form, payerName: e.target.value })}
-                className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
-              />
-              <input
-                required
-                type="email"
-                placeholder="Payer Email"
-                value={form.payerEmail}
-                onChange={(e) => setForm({ ...form, payerEmail: e.target.value })}
-                className="rounded-md border border-neutral-300 px-3 py-2 text-sm"
+                placeholder="e.g. 435612987654"
+                value={form.utrNumber}
+                onChange={(e) => setForm({ ...form, utrNumber: e.target.value })}
+                className="font-mono"
               />
             </div>
-            <input
-              required
-              placeholder="Payer Phone"
-              value={form.payerPhone}
-              onChange={(e) => setForm({ ...form, payerPhone: e.target.value })}
-              className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
-            />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <Label required htmlFor="upi-name">Payer Name</Label>
+                <Input
+                  id="upi-name"
+                  required
+                  placeholder="Payer Name"
+                  value={form.payerName}
+                  onChange={(e) => setForm({ ...form, payerName: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label required htmlFor="upi-email">Payer Email</Label>
+                <Input
+                  id="upi-email"
+                  required
+                  type="email"
+                  placeholder="Payer Email"
+                  value={form.payerEmail}
+                  onChange={(e) => setForm({ ...form, payerEmail: e.target.value })}
+                />
+              </div>
+            </div>
+            <div>
+              <Label required htmlFor="upi-phone">Payer Phone</Label>
+              <Input
+                id="upi-phone"
+                required
+                placeholder="10-digit Mobile"
+                value={form.payerPhone}
+                onChange={(e) => setForm({ ...form, payerPhone: e.target.value })}
+              />
+            </div>
             <label className="flex cursor-pointer items-center gap-2 rounded-md border border-dashed border-neutral-300 p-4 text-xs text-neutral-600 hover:bg-neutral-50">
               <UploadCloud className="h-4 w-4" />
               <span>{form.screenshotKey ? `Uploaded: ${form.screenshotKey}` : "Upload Payment Screenshot (PNG/JPG)"}</span>

@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, CheckCircle2, AlertCircle } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
+import { GoogleAuthButton } from "@/components/auth/google-auth-button";
 import { OtpInput } from "@/components/auth/otp-input";
+import { CheckmarkDraw, MagneticElement } from "@/components/motion/creative-effects";
 import {
   cleanIndianMobile,
   formatCountdown,
@@ -30,6 +32,7 @@ function LoginContent() {
   const searchParams = useSearchParams();
   const safeNext = getSafeNextParam(searchParams);
   const passwordResetSuccess = searchParams.get("reset") === "1";
+  const googleError = searchParams.get("google_error");
 
   const [mode, setMode] = useState<AuthMode>("mobile_otp");
   const [mobileStage, setMobileStage] = useState<MobileStage>("enter");
@@ -53,11 +56,22 @@ function LoginContent() {
 
   // Feedback
   const [loading, setLoading] = useState(false);
+  const [authSuccess, setAuthSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [otpExpired, setOtpExpired] = useState(false);
   const [shakeKey, setShakeKey] = useState(0);
   const [cooldown, setCooldown] = useState(0);
   const [resendCount, setResendCount] = useState(0);
+
+  useEffect(() => {
+    if (googleError) {
+      setError(
+        googleError === "not_configured"
+          ? "Google sign-in is not configured on this environment yet."
+          : "Google sign-in could not be completed. Please try again."
+      );
+    }
+  }, [googleError]);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -159,8 +173,11 @@ function LoginContent() {
         return;
       }
 
-      router.push(data.redirectTo || safeNext || "/");
-      router.refresh();
+      setAuthSuccess(true);
+      setTimeout(() => {
+        router.push(data.redirectTo || safeNext || "/");
+        router.refresh();
+      }, 280);
     } catch {
       setError("Connection error. Please try again.");
     } finally {
@@ -197,8 +214,11 @@ function LoginContent() {
         setError(data.error || "Incorrect email or password.");
         return;
       }
-      router.push(data.redirectTo || safeNext || "/");
-      router.refresh();
+      setAuthSuccess(true);
+      setTimeout(() => {
+        router.push(data.redirectTo || safeNext || "/");
+        router.refresh();
+      }, 280);
     } catch {
       setError("Connection error. Please try again.");
     } finally {
@@ -242,8 +262,11 @@ function LoginContent() {
         setError(data.error || "Could not complete account setup.");
         return;
       }
-      router.push(data.redirectTo || "/");
-      router.refresh();
+      setAuthSuccess(true);
+      setTimeout(() => {
+        router.push(data.redirectTo || "/");
+        router.refresh();
+      }, 280);
     } catch {
       setError("Connection error. Please try again.");
     } finally {
@@ -290,6 +313,15 @@ function LoginContent() {
         </div>
       }
     >
+      {/* Authenticated Success Animation */}
+      {authSuccess ? (
+        <div className="flex flex-col items-center justify-center py-10 text-center animate-fade-in">
+          <CheckmarkDraw />
+          <p className="mt-4 text-base font-semibold text-[var(--ink)]">Signed in successfully</p>
+          <p className="mt-1 text-13 text-[var(--muted)]">Redirecting to your workspace...</p>
+        </div>
+      ) : (
+        <>
       {/* Password Reset Banner */}
       {passwordResetSuccess && (
         <div
@@ -318,9 +350,9 @@ function LoginContent() {
               setEmailOtpSent(false);
             }}
             className={cn(
-              "rounded-pill py-2 text-12 font-semibold transition-colors",
+              "rounded-pill py-2 text-12 font-semibold transition-all duration-200",
               mode === "mobile_otp"
-                ? "bg-white text-[var(--ink)] border border-[var(--border)]"
+                ? "bg-[var(--surface)] text-[var(--ink)] border border-[var(--border)]"
                 : "border border-transparent text-[var(--muted)] hover:text-[var(--ink)]"
             )}
           >
@@ -336,9 +368,9 @@ function LoginContent() {
               setMobileStage("enter");
             }}
             className={cn(
-              "rounded-pill py-2 text-12 font-semibold transition-colors",
+              "rounded-pill py-2 text-12 font-semibold transition-all duration-200",
               mode === "email"
-                ? "bg-white text-[var(--ink)] border border-[var(--border)]"
+                ? "bg-[var(--surface)] text-[var(--ink)] border border-[var(--border)]"
                 : "border border-transparent text-[var(--muted)] hover:text-[var(--ink)]"
             )}
           >
@@ -358,6 +390,19 @@ function LoginContent() {
         </div>
       )}
 
+      {mobileStage === "enter" && (
+        <div className="mb-5 space-y-4">
+          <GoogleAuthButton next={safeNext} label="Continue with Google" />
+          <div className="relative flex items-center py-1">
+            <div className="flex-grow border-t border-[var(--border)]" />
+            <span className="mx-3 shrink-0 text-11 font-semibold uppercase tracking-wider text-[var(--muted)]">
+              or
+            </span>
+            <div className="flex-grow border-t border-[var(--border)]" />
+          </div>
+        </div>
+      )}
+
       {/* MODE 1: MOBILE OTP */}
       {mode === "mobile_otp" && mobileStage === "enter" && (
         <form
@@ -369,7 +414,7 @@ function LoginContent() {
         >
           <div>
             <Label htmlFor="login-mobile">Mobile Number</Label>
-            <div className="flex h-11 overflow-hidden rounded-md border border-[var(--border-strong)] bg-white focus-within:border-[#0071e3] focus-within:outline-2 focus-within:outline-offset-0 focus-within:outline-[#0071e3]">
+            <div className="flex h-11 overflow-hidden rounded-md border border-[var(--border-strong)] bg-[var(--input-bg)] transition-shadow focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--accent)]/20">
               <span className="flex shrink-0 items-center border-r border-[var(--border)] bg-[var(--surface-alt)] px-3.5 font-mono text-14 font-semibold text-[var(--ink)] select-none">
                 +91
               </span>
@@ -382,7 +427,7 @@ function LoginContent() {
                 value={mobile}
                 onChange={(e) => setMobile(cleanIndianMobile(e.target.value))}
                 placeholder="72067 94749"
-                className="w-full bg-white px-3.5 text-14 text-[var(--ink)] outline-none placeholder:text-[var(--ink-muted)]"
+                className="w-full bg-transparent px-3.5 text-14 text-[var(--ink)] outline-none placeholder:text-[var(--ink-muted)]"
               />
             </div>
             <p className="mt-1.5 text-12 text-[var(--muted)]">
@@ -390,9 +435,11 @@ function LoginContent() {
             </p>
           </div>
 
-          <Button type="submit" variant="primary" size="lg" block loading={loading}>
-            Send OTP
-          </Button>
+          <MagneticElement className="w-full">
+            <Button type="submit" variant="primary" size="lg" block loading={loading}>
+              Send OTP
+            </Button>
+          </MagneticElement>
         </form>
       )}
 
@@ -583,9 +630,11 @@ function LoginContent() {
             </div>
           </div>
 
-          <Button type="submit" variant="primary" size="lg" block loading={loading}>
-            Sign in
-          </Button>
+          <MagneticElement className="w-full">
+            <Button type="submit" variant="primary" size="lg" block loading={loading}>
+              Sign in
+            </Button>
+          </MagneticElement>
 
           <button
             type="button"
@@ -714,6 +763,8 @@ function LoginContent() {
             )}
           </p>
         </div>
+      )}
+        </>
       )}
     </AuthShell>
   );

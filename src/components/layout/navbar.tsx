@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { DropplyLogo } from "@/components/brand/dropply-logo";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/input";
 import { useCartDrawer } from "@/components/cart/cart-context";
@@ -87,7 +88,7 @@ export function Navbar() {
 
   return (
     <>
-      <header className="site-header sticky top-0 z-[9990] border-b border-[var(--border)] bg-white font-store print:hidden">
+      <header className="site-header sticky top-0 z-[9990] border-b border-[var(--border)] bg-[var(--surface)]/90 backdrop-blur-md font-store print:hidden">
         <nav
           aria-label="Main navigation"
           className="mx-auto flex h-14 max-w-page items-center justify-between gap-4 px-4 md:px-6 lg:px-8"
@@ -102,20 +103,27 @@ export function Navbar() {
 
           {/* Desktop Category Navigation */}
           <ul className="hidden items-center gap-7 bp-lg:flex">
-            {CATEGORY_LINKS.map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  className="whitespace-nowrap text-14 font-normal text-[var(--ink-muted-80)] transition-colors hover:text-[var(--accent)]"
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
+            {CATEGORY_LINKS.map((link) => {
+              const active = pathname === link.href || pathname.startsWith(link.href + "/");
+              return (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className={`relative whitespace-nowrap py-1 text-14 font-normal transition-colors hover:text-[var(--accent)] ${
+                      active ? "font-semibold text-[var(--accent)]" : "text-[var(--ink-muted-80)]"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              );
+            })}
             <li>
               <Link
                 href="/products"
-                className="whitespace-nowrap text-14 font-normal text-[var(--ink-muted-80)] transition-colors hover:text-[var(--accent)]"
+                className={`relative whitespace-nowrap py-1 text-14 font-normal transition-colors hover:text-[var(--accent)] ${
+                  pathname.startsWith("/products") ? "font-semibold text-[var(--accent)]" : "text-[var(--ink-muted-80)]"
+                }`}
               >
                 All Products
               </Link>
@@ -124,6 +132,7 @@ export function Navbar() {
 
           {/* Right Utility Actions */}
           <div className="flex items-center gap-1 sm:gap-2">
+            <ThemeToggle />
             <button
               type="button"
               onClick={() => setSearchOpen((prev) => !prev)}

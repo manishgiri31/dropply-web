@@ -94,11 +94,29 @@ export default function StoresPage() {
                   <span>{company.email}</span>
                 </p>
               </div>
-              <div className="mt-4 border-t border-[var(--border)] pt-3 text-12 text-[var(--muted)]">
-                {hub.services}
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-3 text-12 text-[var(--muted)]">
+                <span>{hub.services}</span>
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(hub.address)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[var(--accent)] hover:underline"
+                >
+                  Get Directions &rarr;
+                </a>
               </div>
             </div>
           ))}
+        </div>
+
+        <div className="mt-10 overflow-hidden rounded-[18px] border border-[var(--border)] bg-[var(--surface-alt)]">
+          <iframe
+            title="Dropply Enterprises Yamuna Nagar Hub Map"
+            src={`https://maps.google.com/maps?q=${encodeURIComponent(company.address)}&t=&z=13&ie=UTF8&iwloc=&output=embed`}
+            className="h-80 w-full border-0"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
         </div>
       </main>
       <Footer />

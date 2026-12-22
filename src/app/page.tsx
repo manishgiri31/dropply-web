@@ -16,6 +16,15 @@ import { Footer } from "@/components/layout/footer";
 import { StoreProductCard } from "@/components/store/product-card";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import {
+  AvatarFanOut,
+  BeforeAfterHero,
+  ExplodedViewShowcase,
+  MagneticElement,
+  SplitFlapHeadline,
+  SpotlightReveal,
+  TiltCard,
+} from "@/components/motion/creative-effects";
 
 export const dynamic = "force-dynamic";
 
@@ -142,29 +151,44 @@ export default async function HomePage() {
       <Navbar />
 
       <main id="main" className="flex-1">
-        {/* 1. Light Hero Tile (DESIGN.md pure white canvas, tight headline, pill CTAs) */}
-        <section className="w-full bg-white py-section px-4 md:px-6 lg:px-8">
+        {/* 1. Light Hero Tile with Spotlight Reveal, Split-Flap & Magnetic CTAs */}
+        <SpotlightReveal className="w-full bg-[var(--surface)] py-section px-4 md:px-6 lg:px-8">
           <div className="mx-auto max-w-narrow text-center">
-            <p className="font-mono text-12 font-semibold uppercase tracking-eyebrow text-[var(--accent)]">
+            <div className="flex justify-center">
+              <AvatarFanOut />
+            </div>
+            <p className="mt-5 font-mono text-12 font-semibold uppercase tracking-eyebrow text-[var(--accent)]">
               Dropply Enterprises · Yamuna Nagar, Haryana
             </p>
             <h1 className="mt-4 text-[clamp(34px,6vw,56px)] font-semibold leading-[1.07] tracking-hero-tight text-[var(--ink)]">
-              Wholesale hardware, built for scale.
+              Wholesale{" "}
+              <SplitFlapHeadline words={["Hardware", "Plywood", "Sanitaryware", "Fasteners"]} />{" "}
+              built for scale.
             </h1>
-            <p className="mx-auto mt-5 max-w-[46ch] text-[clamp(17px,2.2vw,21px)] font-normal leading-[1.44] text-[var(--muted)]">
+            <p className="mx-auto mt-5 max-w-[48ch] text-[clamp(17px,2.2vw,21px)] font-normal leading-[1.44] text-[var(--muted)]">
               Factory-direct architectural hardware, plywood &amp; furniture fittings, and
               sanitaryware. Box-packed pricing, live slab tiers, and pan-India dispatch.
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-              <Button asChild variant="primary" size="lg">
-                <Link href="/products">Explore Catalog</Link>
-              </Button>
-              <Button asChild variant="secondary" size="lg">
-                <Link href="/contact">Bulk Enquiry</Link>
-              </Button>
+              <MagneticElement>
+                <Button asChild variant="primary" size="lg">
+                  <Link href="/products">Explore Catalog</Link>
+                </Button>
+              </MagneticElement>
+              <MagneticElement>
+                <Button asChild variant="secondary" size="lg">
+                  <Link href="/contact">Bulk Enquiry</Link>
+                </Button>
+              </MagneticElement>
+            </div>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-13 text-[var(--muted)]">
+              <Link href="/shop-by-use" className="hover:text-[var(--accent)] hover:underline">Shop by Use</Link>
+              <Link href="/bundles" className="hover:text-[var(--accent)] hover:underline">Project Bundles</Link>
+              <Link href="/compare" className="hover:text-[var(--accent)] hover:underline">Compare SKUs</Link>
+              <Link href="/guides/buying" className="hover:text-[var(--accent)] hover:underline">Buying Guides</Link>
             </div>
           </div>
-        </section>
+        </SpotlightReveal>
 
         {/* 2. Parchment Category Tiles (#f5f5f7 alternating band) */}
         <section className="w-full bg-[var(--surface-alt)] py-section px-4 md:px-6 lg:px-8">
@@ -196,11 +220,12 @@ export default async function HomePage() {
 
                 return (
                   <Link key={tile.hsn} href={`/categories/${tile.slug}`} className="group block">
-                    <Card
-                      interactive
-                      pad="md"
-                      className="flex h-full flex-col justify-between bg-white"
-                    >
+                    <TiltCard className="h-full">
+                      <Card
+                        interactive
+                        pad="md"
+                        className="flex h-full flex-col justify-between bg-[var(--surface)]"
+                      >
                       <div>
                         <div className="flex items-center justify-between">
                           <span className="font-mono text-12 text-[var(--muted)]">
@@ -227,7 +252,8 @@ export default async function HomePage() {
                           Explore &rsaquo;
                         </span>
                       </div>
-                    </Card>
+                      </Card>
+                    </TiltCard>
                   </Link>
                 );
               })}
@@ -280,6 +306,27 @@ export default async function HomePage() {
                 </div>
               </Card>
             )}
+          </div>
+        </section>
+
+        {/* 3b. Interactive Workflow Comparison & Exploded Architecture */}
+        <section className="w-full bg-[var(--surface)] py-14 px-4 md:px-6 lg:px-8">
+          <div className="mx-auto grid max-w-page gap-6 lg:grid-cols-2">
+            <BeforeAfterHero
+              beforeTitle="Fragmented Mandi Sourcing"
+              beforePoints={[
+                "Opaque dealer markups and manual phone quotes",
+                "Delayed GST billing and mismatched HSN codes",
+                "Unpredictable local transport and no AWB tracking",
+              ]}
+              afterTitle="Dropply Factory-Direct B2B"
+              afterPoints={[
+                "Transparent carton MOQ & live volume slab discounts",
+                "Instant GST Tax Invoice (CGST/SGST & IGST) for ITC",
+                "Yamunanagar dispatch within 1–2 business days via Shiprocket",
+              ]}
+            />
+            <ExplodedViewShowcase />
           </div>
         </section>
 
@@ -339,6 +386,16 @@ export default async function HomePage() {
       </main>
 
       <Footer />
+
+      {/* Sticky Mobile Conversion Bar */}
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t border-[var(--border)] bg-[var(--surface)]/95 px-4 py-2.5 backdrop-blur-md md:hidden print:hidden">
+        <Button asChild variant="primary" size="sm" className="flex-1">
+          <Link href="/products">Browse Catalog</Link>
+        </Button>
+        <Button asChild variant="secondary" size="sm" className="flex-1">
+          <Link href="/contact">Bulk Quote</Link>
+        </Button>
+      </div>
     </div>
   );
 }

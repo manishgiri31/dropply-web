@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { DropplyLogo } from "@/components/brand/dropply-logo";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { SpotlightReveal } from "@/components/motion/creative-effects";
 
 interface AuthPageLayoutProps {
   children: React.ReactNode;
@@ -81,22 +83,25 @@ export function AuthPageLayout({
         </div>
       </aside>
 
-      <main className="flex min-h-screen flex-col">
-        <header className="flex items-center justify-between px-5 py-5 sm:px-8 lg:justify-end lg:px-12 lg:py-7">
+      <SpotlightReveal className="flex min-h-screen flex-col">
+        <header className="flex items-center justify-between px-5 py-5 sm:px-8 lg:px-12 lg:py-7">
           <Link href="/" className="flex items-center lg:hidden">
             <DropplyLogo size="md" />
           </Link>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-14 text-[var(--muted)] transition-colors hover:text-[var(--ink)]"
-          >
-            <ArrowLeft size={14} aria-hidden /> Back to catalog
-          </Link>
+          <div className="ml-auto flex items-center gap-3">
+            <ThemeToggle />
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-14 text-[var(--muted)] transition-colors hover:text-[var(--ink)]"
+            >
+              <ArrowLeft size={14} aria-hidden /> Back to catalog
+            </Link>
+          </div>
         </header>
         <div className="flex flex-1 items-start justify-center px-5 pb-16 pt-4 sm:px-8 lg:items-center lg:pt-0">
-          <div className={`w-full ${maxWidthClass}`}>{children}</div>
+          <div className={`w-full animate-slide-up ${maxWidthClass}`}>{children}</div>
         </div>
-      </main>
+      </SpotlightReveal>
     </div>
   );
 }

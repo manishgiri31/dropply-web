@@ -1,10 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { Suspense } from "react";
 import NextTopLoader from "nextjs-toploader";
 import { Toaster } from "@/components/ui/toast";
 import { CartDrawerProvider } from "@/components/cart/cart-context";
 import { CartDrawer } from "@/components/cart/cart-drawer";
+import { GoogleAnalytics } from "@/components/analytics/ga4";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
@@ -21,6 +22,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
         shadow={false}
         zIndex={99999}
       />
+      <Suspense fallback={null}>
+        <GoogleAnalytics />
+      </Suspense>
       {children}
       <CartDrawer />
       <Toaster />

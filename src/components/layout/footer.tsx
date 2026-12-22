@@ -48,6 +48,7 @@ const footerColumns = [
       { label: "Warranty Coverage", href: "/warranty" },
       { label: "Cancellation Policy", href: "/cancellation-policy" },
       { label: "Privacy Policy", href: "/privacy" },
+      { label: "Cookie Policy", href: "/cookies" },
       { label: "Terms of Service", href: "/terms" },
     ],
   },

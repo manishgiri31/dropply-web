@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, AlertCircle } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
+import { GoogleAuthButton } from "@/components/auth/google-auth-button";
 import {
   cleanIndianMobile,
   evaluatePasswordStrength,
@@ -272,6 +273,17 @@ export default function RegisterSupplierPage() {
           Create Supplier Account &amp; Verify
         </Button>
       </form>
+
+      <div className="mt-5 space-y-4">
+        <div className="relative flex items-center">
+          <div className="flex-grow border-t border-[var(--border)]" />
+          <span className="mx-3 shrink-0 text-11 font-semibold uppercase tracking-wider text-[var(--muted)]">
+            or
+          </span>
+          <div className="flex-grow border-t border-[var(--border)]" />
+        </div>
+        <GoogleAuthButton role="SUPPLIER" label="Sign up with Google" />
+      </div>
     </AuthShell>
   );
 }

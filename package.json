@@ -36,6 +36,7 @@
     "jspdf": "^2.5.2",
     "jspdf-autotable": "^3.8.4",
     "lucide-react": "^0.475.0",
+    "motion": "^15.0.3",
     "next": "^15.5.0",
     "nextjs-toploader": "^3.9.17",
     "qrcode": "^1.5.4",

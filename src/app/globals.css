@@ -183,10 +183,12 @@
   --radius-panel: 18px;
   --radius-pill: 9999px;
 
-  /* ── Spacing & Motion ── */
-  --dur-1: 160ms; --dur-2: 240ms; --dur-3: 320ms;
+  /* ── Spacing & Motion (Classical Animation Principles) ── */
+  --dur-1: 160ms; --dur-2: 240ms; --dur-3: 320ms; --dur-snappy: 180ms;
   --ease-out: cubic-bezier(0.165, 0.84, 0.44, 1);
   --ease-std: cubic-bezier(0.4, 0, 0.6, 1);
+  --ease-squash: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-anticipation: cubic-bezier(0.68, -0.55, 0.265, 1.55);
 
   --nav-h: 44px;
   --subnav-h: 52px;
@@ -209,6 +211,41 @@
   --red: var(--accent);
   --red-hover: var(--accent-hover);
   --red-soft: var(--accent-soft);
+}
+
+/* ── Dark Theme (Theme Toggle / Liquid Ink Wipe) ── */
+html.dark {
+  color-scheme: dark;
+  --surface: #0b0c0f;
+  --surface-alt: #13151a;
+  --surface-pearl: #181a20;
+  --paper: #0b0c0f;
+  --card: #13151a;
+  --bg-primary: #0b0c0f;
+  --bg-secondary: #13151a;
+  --bg-card: #13151a;
+  --bg-card-hover: #1b1e25;
+  --sidebar-bg: #101216;
+  --sidebar-border: #252830;
+  --border: #252830;
+  --border-soft: #1d2028;
+  --border-color: #252830;
+  --border-subtle: #1d2028;
+  --border-strong: #363b47;
+  --ink: #f5f5f7;
+  --ink-muted: #9ca3af;
+  --ink-muted-80: #d1d5db;
+  --text-primary: #f5f5f7;
+  --text-secondary: #d1d5db;
+  --text-muted: #9ca3af;
+  --muted: #9ca3af;
+  --input-bg: #13151a;
+  --input-border: #363b47;
+  --accent: #2997ff;
+  --accent-hover: #4ea8ff;
+  --accent-text: #2997ff;
+  --accent-soft: rgba(41, 151, 255, 0.14);
+  --accent-soft-border: rgba(41, 151, 255, 0.35);
 }
 
 /* ── Dark tile island (DESIGN.md #272729 surface) ── */
@@ -315,6 +352,30 @@ aside {
   0%, 100% { transform: translateX(0); }
   20%, 60% { transform: translateX(-6px); }
   40%, 80% { transform: translateX(6px); }
+}
+@keyframes checkmark-circle {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes checkmark-tick {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes ink-wipe {
+  from { clip-path: circle(0% at var(--wipe-x, 92%) var(--wipe-y, 28px)); }
+  to { clip-path: circle(150% at var(--wipe-x, 92%) var(--wipe-y, 28px)); }
+}
+
+.animate-checkmark-circle {
+  stroke-dasharray: 166;
+  stroke-dashoffset: 166;
+  animation: checkmark-circle 0.55s var(--ease-out) forwards;
+}
+.animate-checkmark-tick {
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: checkmark-tick 0.32s var(--ease-out) 0.4s forwards;
+}
+.theme-ink-wipe {
+  animation: ink-wipe 0.55s var(--ease-out) both;
 }
 
 .animate-spin-fast { animation: spin-fast 0.6s linear infinite; }

@@ -19,6 +19,44 @@ function hasFlag(name: string): boolean {
   return process.argv.includes(`--${name}`);
 }
 
+function autoMatchCategory<T extends { id: string; slug: string; hsnDefault: string | null }>(
+  text: string,
+  categories: T[],
+  fallbackCat: T
+): T {
+  const hay = text.toLowerCase();
+  const rules: Array<{ slug: string; re: RegExp }> = [
+    {
+      slug: "screws-bolts-fasteners",
+      re: /\b(screw|screws|bolt|bolts|nut|nuts|washer|anchor|fastener|nail|rivet|stud)\b/i,
+    },
+    {
+      slug: "plywood-laminate-boards",
+      re: /\b(plywood|ply|mdf|hdf|blockboard|laminate|veneer|sunmica|board|particle\s*board)\b/i,
+    },
+    {
+      slug: "plastic-pvc-sanitaryware",
+      re: /\b(cistern|toilet|seat\s*cover|wash\s*basin|sanitary|soap\s*dispenser|towel\s*rail|ptmt|pvc\s*pipe|flush\s*tank|urinal)\b/i,
+    },
+    {
+      slug: "taps-valves-plumbing-fittings",
+      re: /\b(tap|taps|faucet|mixer|bib\s*cock|angle\s*valve|ball\s*valve|pillar\s*cock|shower|valve|plumbing|diverter|health\s*faucet)\b/i,
+    },
+    {
+      slug: "architectural-furniture-hardware",
+      re: /\b(hinge|hinges|lock|locks|handle|handles|aldrop|tower\s*bolt|door\s*closer|drawer|channel|telescopic|knob|stopper|latch|cabinet|mortise)\b/i,
+    },
+  ];
+
+  for (const rule of rules) {
+    if (rule.re.test(hay)) {
+      const matched = categories.find((c) => c.slug === rule.slug);
+      if (matched) return matched;
+    }
+  }
+  return fallbackCat;
+}
+
 async function main() {
   const urlInput = getArg("url");
   if (!urlInput) {
@@ -81,18 +119,31 @@ async function main() {
   }
 
   const margin = supplier.defaultMarginPercent || 12;
-  const hsnPart = hsnCode.replace(/[^A-Z0-9]/gi, "").slice(0, 4) || "8302";
+  const forceCategory = Boolean(categorySlug);
 
   let imported = 0;
   let imagesUploaded = 0;
+  const catCounters = new Map<string, number>();
 
-  for (const [idx, item] of products.entries()) {
+  for (const item of products) {
     if (item.price <= 0) {
       console.warn(`Skipping "${item.name}" (no valid price; pass --fallback-price=250)`);
       continue;
     }
 
-    const sku = `${skuPrefix}-${hsnPart}-${String(idx + 1).padStart(3, "0")}`;
+    const rowCat = forceCategory
+      ? targetCat
+      : autoMatchCategory(
+          `${item.name} ${item.categoryHint || ""} ${item.description || ""}`,
+          categories,
+          targetCat
+        );
+    const rowHsn = (forceCategory ? hsnCode : rowCat.hsnDefault || hsnCode).trim();
+    const hsnPart = rowHsn.replace(/[^A-Z0-9]/gi, "").slice(0, 4) || "8302";
+    const nextSeq = (catCounters.get(hsnPart) || 0) + 1;
+    catCounters.set(hsnPart, nextSeq);
+
+    const sku = `${skuPrefix}-${hsnPart}-${String(nextSeq).padStart(3, "0")}`;
     const uploadedRecords: Array<{
       imageUrl: string;
       mediumUrl: string;
@@ -151,13 +202,13 @@ async function main() {
       update: {
         name: item.name,
         description: item.description || undefined,
-        hsnCode,
+        hsnCode: rowHsn,
         gstRate,
         brand: "Dropply",
         material: item.material || "Standard",
         finish: item.finish || undefined,
         mrp: item.mrp && item.mrp > 0 ? item.mrp : undefined,
-        categoryId: targetCat.id,
+        categoryId: rowCat.id,
         ...(imageUrls.length > 0
           ? {
               images: imageUrls,
@@ -177,14 +228,14 @@ async function main() {
         slug,
         name: item.name,
         description: item.description || undefined,
-        hsnCode,
+        hsnCode: rowHsn,
         gstRate,
         brand: "Dropply",
         material: item.material || "Standard",
         finish: item.finish || undefined,
         mrp: item.mrp && item.mrp > 0 ? item.mrp : undefined,
         images: imageUrls,
-        categoryId: targetCat.id,
+        categoryId: rowCat.id,
         supplierId: supplier.id,
         ...(uploadedRecords.length > 0
           ? {
@@ -214,7 +265,7 @@ async function main() {
     });
 
     imported++;
-    console.log(`[${imported}] Imported ${sku} — ${item.name} (${imageUrls.length} R2 imgs)`);
+    console.log(`[${imported}] Imported ${sku} (${rowCat.slug}) — ${item.name} (${imageUrls.length} R2 imgs)`);
   }
 
   console.log(`\nDone! Imported ${imported} products, uploaded ${imagesUploaded} images to R2.`);

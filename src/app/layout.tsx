@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Providers } from "@/components/providers";
-import { JsonLd } from "@/components/seo/json-ld";
+import { JsonLd, LocalBusinessJsonLd } from "@/components/seo/json-ld";
 
 const APP_URL = "https://dropply.in";
 const CDN_URL = "https://cdn.dropply.in";
@@ -166,6 +166,7 @@ export default function RootLayout({
             },
           }}
         />
+        <LocalBusinessJsonLd />
         <Providers>{children}</Providers>
       </body>
     </html>

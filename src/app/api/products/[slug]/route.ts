@@ -29,12 +29,45 @@ export async function GET(
             pricingSlabs: { orderBy: { minPacks: "asc" } },
           },
         },
+        reviews: {
+          where: { isApproved: true },
+          orderBy: { createdAt: "desc" },
+          take: 20,
+          include: {
+            user: {
+              select: { name: true },
+            },
+          },
+        },
       },
     });
 
     if (!product || !product.isActive) {
       return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
+
+    const compatibleProducts = await prisma.product.findMany({
+      where: {
+        categoryId: product.categoryId,
+        isActive: true,
+        id: { not: product.id },
+      },
+      take: 4,
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        sku: true,
+        brand: true,
+        images: true,
+        variants: {
+          where: { isActive: true },
+          orderBy: { baseBuyerPrice: "asc" },
+          take: 1,
+          select: { baseBuyerPrice: true, packLabel: true },
+        },
+      },
+    });
 
     const canSeeSupplierCost =
       auth?.role === "ADMIN" ||
@@ -46,6 +79,8 @@ export async function GET(
       variantSku: v.variantSku,
       packLabel: v.packLabel,
       sizeSpec: v.sizeSpec,
+      finish: v.finish,
+      color: v.color,
       unitsPerPack: v.unitsPerPack,
       moqPacks: v.moqPacks,
       ...(canSeeSupplierCost ? { supplierPrice: v.supplierPrice } : {}),
@@ -64,6 +99,7 @@ export async function GET(
         ...product,
         variants: sanitizedVariants,
       },
+      compatibleProducts,
     });
   } catch (err) {
     console.error("Product detail error:", err);

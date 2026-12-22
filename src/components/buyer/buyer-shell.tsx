@@ -51,7 +51,7 @@ export function BuyerShell({
   ];
 
   return (
-    <div className="min-h-screen bg-[var(--paper)] lg:flex">
+    <div className="min-h-screen bg-[var(--paper)] md:flex">
       <PortalSidebar
         portalTitle="Buyer Portal"
         roleLabel="B2B TRADE BUYER"
@@ -60,7 +60,7 @@ export function BuyerShell({
         items={navItems}
         activeKey={activeKey}
       />
-      <main className="min-w-0 flex-1 px-4 py-6 bp-md:px-8 bp-md:py-8">
+      <main className="min-w-0 flex-1 px-4 pb-6 pt-16 md:px-8 md:py-8">
         {children}
       </main>
     </div>

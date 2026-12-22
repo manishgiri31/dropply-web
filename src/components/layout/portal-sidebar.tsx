@@ -191,8 +191,8 @@ export function PortalSidebar({
   );
 
   return (
-    <div className="portal-sidebar print:hidden">
-      <aside className="fixed bottom-0 left-0 top-0 z-40 hidden w-64 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-secondary)] md:flex">
+    <div className="portal-sidebar md:flex-shrink-0 print:hidden">
+      <aside className="hidden w-64 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-secondary)] md:sticky md:top-0 md:flex md:h-screen">
         <SidebarContent />
       </aside>
 

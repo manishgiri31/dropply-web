@@ -4,42 +4,51 @@ import { DropplyLogo } from "@/components/brand/dropply-logo";
 
 const footerColumns = [
   {
-    title: "Categories",
+    title: "Shop & Discover",
     links: [
       { label: "All Products", href: "/products" },
-      { label: "Hardware", href: "/products?category=architectural-furniture-hardware" },
-      { label: "Screws & Fasteners", href: "/products?category=screws-bolts-fasteners" },
-      { label: "Plywood & Furniture Fittings", href: "/products?category=plywood-laminate-boards" },
-      { label: "Sanitaryware", href: "/products?category=plastic-pvc-sanitaryware" },
-      { label: "Taps & Valves", href: "/products?category=taps-valves-plumbing-fittings" },
+      { label: "Product Categories", href: "/categories" },
+      { label: "Shop by Use", href: "/shop-by-use" },
+      { label: "Shop by Brand", href: "/brands" },
+      { label: "Compare Products", href: "/compare" },
+      { label: "Trade Bundles", href: "/bundles" },
+      { label: "Subscriptions", href: "/subscriptions" },
+      { label: "Replacement Parts", href: "/replacement-parts" },
+      { label: "Gift & Kit Finder", href: "/gift-finder" },
     ],
   },
   {
-    title: "Partners",
+    title: "Guides & Tools",
+    links: [
+      { label: "Buying Guides", href: "/guides/buying" },
+      { label: "Size & Fit Guides", href: "/guides/size-and-fit" },
+      { label: "Compatibility Guides", href: "/guides/compatibility" },
+      { label: "Product Setup Guides", href: "/guides/setup" },
+      { label: "Track Order", href: "/track-order" },
+      { label: "Store & Hub Locator", href: "/stores" },
+    ],
+  },
+  {
+    title: "Partners & Support",
     links: [
       { label: "Become a Buyer", href: "/become-buyer" },
       { label: "Become a Supplier", href: "/become-supplier" },
       { label: "Buyer Portal", href: "/buyer" },
       { label: "Supplier Portal", href: "/supplier" },
-      { label: "Sign In", href: "/login" },
-    ],
-  },
-  {
-    title: "Support",
-    links: [
+      { label: "FAQs", href: "/faq" },
       { label: "About Dropply", href: "/about" },
       { label: "Contact Us", href: "/contact" },
-      { label: "Wholesale Catalog", href: "/categories" },
-      { label: "Search SKUs", href: "/search" },
     ],
   },
   {
     title: "Policies",
     links: [
+      { label: "Shipping & Delivery", href: "/shipping-and-delivery" },
+      { label: "Returns & Exchanges", href: "/returns-and-exchanges" },
+      { label: "Warranty Coverage", href: "/warranty" },
+      { label: "Cancellation Policy", href: "/cancellation-policy" },
       { label: "Privacy Policy", href: "/privacy" },
       { label: "Terms of Service", href: "/terms" },
-      { label: "Cancellation Policy", href: "/cancellation-policy" },
-      { label: "Delete Account", href: "/delete-account" },
     ],
   },
 ];

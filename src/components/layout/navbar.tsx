@@ -12,16 +12,24 @@ import { MobileNav, type NavCategoryLink } from "./mobile-nav";
 
 const CATEGORY_LINKS: NavCategoryLink[] = [
   {
-    label: "Hardware",
-    href: "/products?category=architectural-furniture-hardware",
+    label: "Categories",
+    href: "/categories",
   },
   {
-    label: "Plywood & Furniture Fittings",
-    href: "/products?category=plywood-laminate-boards",
+    label: "Shop by Use",
+    href: "/shop-by-use",
   },
   {
-    label: "Sanitaryware",
-    href: "/products?category=plastic-pvc-sanitaryware",
+    label: "Brands",
+    href: "/brands",
+  },
+  {
+    label: "Bundles",
+    href: "/bundles",
+  },
+  {
+    label: "Guides",
+    href: "/guides/buying",
   },
 ];
 

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db/prisma";
 import { requireAuth } from "@/lib/auth/rbac";
 import { generateDefaultMarginPricing } from "@/lib/pricing/slab";
 import { uploadProductImage } from "@/lib/storage/r2";
+import { resolveOrCreateDefaultSupplier } from "@/lib/db/default-supplier";
 import {
   assertPublicHttpUrl,
   buildPaginatedUrls,
@@ -132,21 +133,16 @@ export async function POST(req: NextRequest) {
       skuPrefix.trim().toUpperCase().replace(/[^A-Z0-9-]/g, "") || "DR";
 
     const categories = await prisma.category.findMany();
-    const suppliers = await prisma.supplier.findMany({
-      select: { id: true, defaultMarginPercent: true },
-    });
-
     const targetCat =
       categories.find((c) => c.id === categoryId) ||
       categories.find((c) => c.hsnDefault === hsnCode) ||
       categories[0];
 
-    const targetSupplier =
-      suppliers.find((s) => s.id === supplierId) || suppliers[0];
+    const targetSupplier = await resolveOrCreateDefaultSupplier(supplierId);
 
-    if (!targetCat || !targetSupplier) {
+    if (!targetCat) {
       return NextResponse.json(
-        { error: "At least one category and one supplier must exist before importing" },
+        { error: "At least one category must exist before importing" },
         { status: 400 }
       );
     }

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db/prisma";
 import { requireAuth } from "@/lib/auth/rbac";
 import { generateDefaultMarginPricing } from "@/lib/pricing/slab";
 import { uploadProductImage } from "@/lib/storage/r2";
+import { resolveOrCreateDefaultSupplier } from "@/lib/db/default-supplier";
 
 export async function GET() {
   const guard = await requireAuth(["ADMIN", "SUPER_ADMIN"]);
@@ -53,17 +54,9 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      const supplier =
-        (body.supplierId
-          ? await prisma.supplier.findUnique({ where: { id: String(body.supplierId) } })
-          : null) || (await prisma.supplier.findFirst({ orderBy: { createdAt: "asc" } }));
-
-      if (!supplier) {
-        return NextResponse.json(
-          { error: "At least one supplier must exist before creating products" },
-          { status: 400 }
-        );
-      }
+      const supplier = await resolveOrCreateDefaultSupplier(
+        body.supplierId ? String(body.supplierId) : undefined
+      );
 
       const slugBase = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
       const slug = `${slugBase}-${sku.toLowerCase().replace(/[^a-z0-9-]+/g, "")}`;
@@ -167,13 +160,12 @@ export async function POST(req: NextRequest) {
 
     const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(workbook.Sheets[firstSheet]);
     const categories = await prisma.category.findMany();
-    const suppliers = await prisma.supplier.findMany({ select: { id: true, defaultMarginPercent: true } });
     const fallbackCat = categories[0];
-    const fallbackSupplier = suppliers.find((s) => s.id === defaultSupplierId) || suppliers[0];
+    const fallbackSupplier = await resolveOrCreateDefaultSupplier(defaultSupplierId || undefined);
 
-    if (!fallbackCat || !fallbackSupplier) {
+    if (!fallbackCat) {
       return NextResponse.json(
-        { error: "At least one category and one supplier must exist before importing SKUs" },
+        { error: "At least one category must exist before importing SKUs" },
         { status: 400 }
       );
     }

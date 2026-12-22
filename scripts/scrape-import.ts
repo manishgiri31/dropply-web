@@ -2,6 +2,7 @@ import "dotenv/config";
 import { prisma } from "../src/lib/db/prisma";
 import { generateDefaultMarginPricing } from "../src/lib/pricing/slab";
 import { uploadProductImage } from "../src/lib/storage/r2";
+import { resolveOrCreateDefaultSupplier } from "../src/lib/db/default-supplier";
 import {
   assertPublicHttpUrl,
   buildPaginatedUrls,
@@ -68,17 +69,15 @@ async function main() {
   }
 
   const categories = await prisma.category.findMany();
-  const supplier = await prisma.supplier.findFirst({
-    select: { id: true, defaultMarginPercent: true },
-  });
+  const supplier = await resolveOrCreateDefaultSupplier();
 
   const targetCat =
     categories.find((c) => c.slug === categorySlug) ||
     categories.find((c) => c.hsnDefault === hsnCode) ||
     categories[0];
 
-  if (!targetCat || !supplier) {
-    throw new Error("At least one category and one supplier must exist in DB.");
+  if (!targetCat) {
+    throw new Error("At least one category must exist in DB.");
   }
 
   const margin = supplier.defaultMarginPercent || 12;

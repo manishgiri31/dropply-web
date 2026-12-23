@@ -426,7 +426,7 @@ function LoginContent() {
                 autoFocus
                 value={mobile}
                 onChange={(e) => setMobile(cleanIndianMobile(e.target.value))}
-                placeholder="72067 94749"
+                placeholder="98765 43210"
                 className="w-full bg-transparent px-3.5 text-14 text-[var(--ink)] outline-none placeholder:text-[var(--ink-muted)]"
               />
             </div>

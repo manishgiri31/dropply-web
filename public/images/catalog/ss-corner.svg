@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" fill="none">
+  <rect width="600" height="450" fill="#f5f5f7"/>
+  <ellipse cx="300" cy="355" rx="185" ry="24" fill="#e2e2e7"/>
+  <!-- Triangular Corner Base -->
+  <path d="M300 130 L470 235 C420 300 355 320 300 320 C245 320 180 300 130 235 Z" fill="url(#corner)" stroke="#71717a" stroke-width="2.5"/>
+  <!-- Guard Rail -->
+  <path d="M134 210 C184 275 245 295 300 295 C355 295 416 275 466 210" stroke="url(#rail)" stroke-width="8" stroke-linecap="round"/>
+  <line x1="160" y1="230" x2="160" y2="255" stroke="#71717a" stroke-width="5"/>
+  <line x1="300" y1="295" x2="300" y2="320" stroke="#71717a" stroke-width="5"/>
+  <line x1="440" y1="230" x2="440" y2="255" stroke="#71717a" stroke-width="5"/>
+  <!-- Drainage slots -->
+  <ellipse cx="300" cy="210" rx="14" ry="5" fill="#9ca3af"/>
+  <ellipse cx="255" cy="235" rx="14" ry="5" fill="#9ca3af"/>
+  <ellipse cx="345" cy="235" rx="14" ry="5" fill="#9ca3af"/>
+  <ellipse cx="300" cy="258" rx="14" ry="5" fill="#9ca3af"/>
+  <defs>
+    <linearGradient id="corner" x1="130" y1="130" x2="470" y2="320" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffffff"/><stop offset="0.55" stop-color="#d4d4d8"/><stop offset="1" stop-color="#a1a1aa"/>
+    </linearGradient>
+    <linearGradient id="rail" x1="134" y1="210" x2="466" y2="295" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#a1a1aa"/><stop offset="0.5" stop-color="#ffffff"/><stop offset="1" stop-color="#71717a"/>
+    </linearGradient>
+  </defs>
+</svg>

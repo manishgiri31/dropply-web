@@ -120,8 +120,8 @@ export default function BuyerDashboardPage() {
   return (
     <BuyerShell activeKey="dashboard">
       <PageHeader
-        title="B2B Trade Overview"
-        description="Monitor carton orders, GST tax invoices, Shiprocket AWBs, and trade dues."
+        title="Buyer Overview"
+        description="Monitor your orders, GST tax invoices, shipments, and account dues."
         actions={
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="secondary">

@@ -60,10 +60,10 @@
   --c-orange-600: 234 88 12;  --c-orange-700: 194 65 12;   --c-orange-800: 154 52 18;
   --c-orange-900: 124 45 18;  --c-orange-950: 67 20 7;
 
-  --c-blue-50: 234 243 255;   --c-blue-100: 209 229 255;  --c-blue-200: 168 206 255;
-  --c-blue-300: 41 151 255;   --c-blue-400: 0 113 227;    --c-blue-500: 0 102 204;
-  --c-blue-600: 0 102 204;    --c-blue-700: 0 90 181;     --c-blue-800: 0 74 148;
-  --c-blue-900: 0 56 112;     --c-blue-950: 0 33 66;
+  --c-blue-50: 246 237 230;   --c-blue-100: 235 217 201;  --c-blue-200: 217 183 154;
+  --c-blue-300: 200 138 91;   --c-blue-400: 139 83 50;    --c-blue-500: 124 74 45;
+  --c-blue-600: 124 74 45;    --c-blue-700: 99 58 34;     --c-blue-800: 77 44 25;
+  --c-blue-900: 58 33 18;     --c-blue-950: 38 21 11;
 
   --c-cyan-50: 236 254 255;   --c-cyan-100: 207 250 254;  --c-cyan-200: 165 243 252;
   --c-cyan-300: 60 148 168;   --c-cyan-400: 14 116 144;   --c-cyan-500: 21 94 117;
@@ -108,7 +108,7 @@
   --border-color: #e0e0e0;
   --border-subtle: #f0f0f0;
   --border-strong: #d2d2d7;
-  --border-hover: #0066cc;
+  --border-hover: #7c4a2d;
   --rule: #e0e0e0;
   --rule-strong: #d2d2d7;
 
@@ -131,21 +131,21 @@
   --input-border: #d2d2d7;
   --input-border-hover: #7a7a7a;
 
-  /* ── Single Interactive Accent: Action Blue (#0066cc) ── */
-  --accent: #0066cc;
-  --accent-hover: #0055ad;
-  --accent-active: #004791;
-  --accent-focus: #0071e3;
-  --accent-on-dark: #2997ff;
+  /* ── Single Interactive Accent: Warm Espresso Brown (#7c4a2d) ── */
+  --accent: #7c4a2d;
+  --accent-hover: #633a22;
+  --accent-active: #4d2c19;
+  --accent-focus: #8b5332;
+  --accent-on-dark: #c88a5b;
   --accent-fg: #ffffff;
-  --accent-text: #0066cc;
-  --accent-soft: #eaf3ff;
-  --accent-soft-border: #c9e5ff;
-  --accent-ring: #0071e3;
+  --accent-text: #7c4a2d;
+  --accent-soft: #f6ede6;
+  --accent-soft-border: #e6cfb8;
+  --accent-ring: #8b5332;
 
   /* ── Semantic Signal Tones (flat fill + hairline border, WCAG AA ≥ 4.5:1) ── */
   --sig-neutral-fg: #333333;  --sig-neutral-bg: #f5f5f7;  --sig-neutral-bd: #e0e0e0;
-  --sig-info-fg: #0066cc;     --sig-info-bg: #eaf3ff;     --sig-info-bd: #c9e5ff;
+  --sig-info-fg: #7c4a2d;     --sig-info-bg: #f6ede6;     --sig-info-bd: #e6cfb8;
   --sig-progress-fg: #0f766e; --sig-progress-bg: #f0fdfa; --sig-progress-bd: #99f6e4;
   --sig-ok-fg: #166534;       --sig-ok-bg: #f0fdf4;       --sig-ok-bd: #bbf7d0;
   --sig-warn-fg: #92400e;     --sig-warn-bg: #fffbeb;     --sig-warn-bd: #fde68a;
@@ -161,7 +161,7 @@
   --shadow-product: 3px 5px 30px 0 rgba(0, 0, 0, 0.22);
 
   /* ── Focus ── */
-  --focus-ring: #0071e3;
+  --focus-ring: #8b5332;
   --focus-offset: 2px;
 
   /* ── Blueprint grid (legacy portal utility compatibility) ── */
@@ -204,9 +204,9 @@
   --card: #f5f5f7;
   --muted: #6e6e73;
   --line: #e0e0e0;
-  --brand: #0066cc;
-  --brand-hover: #0055ad;
-  --brand-soft: #eaf3ff;
+  --brand: #7c4a2d;
+  --brand-hover: #633a22;
+  --brand-soft: #f6ede6;
   /* Legacy alias variables used by older pages — now resolve to Action Blue */
   --red: var(--accent);
   --red-hover: var(--accent-hover);
@@ -241,11 +241,11 @@ html.dark {
   --muted: #9ca3af;
   --input-bg: #13151a;
   --input-border: #363b47;
-  --accent: #2997ff;
-  --accent-hover: #4ea8ff;
-  --accent-text: #2997ff;
-  --accent-soft: rgba(41, 151, 255, 0.14);
-  --accent-soft-border: rgba(41, 151, 255, 0.35);
+  --accent: #c88a5b;
+  --accent-hover: #d99f72;
+  --accent-text: #c88a5b;
+  --accent-soft: rgba(200, 138, 91, 0.16);
+  --accent-soft-border: rgba(200, 138, 91, 0.35);
 }
 
 /* ── Dark tile island (DESIGN.md #272729 surface) ── */
@@ -263,8 +263,8 @@ html.dark {
   --border-color: #3a3a3d;
   --border-strong: #515154;
   --rule: #3a3a3d;
-  --accent-text: #2997ff;
-  --focus-ring: #2997ff;
+  --accent-text: #c88a5b;
+  --focus-ring: #c88a5b;
   color: #ffffff;
 }
 
@@ -276,6 +276,11 @@ html.dark {
 
 html {
   scroll-behavior: smooth;
+}
+
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
 }
 
 :focus-visible {
@@ -389,9 +394,9 @@ aside {
 /* Strictly flat skeleton (zero gradients) */
 @layer components {
   .skeleton {
-    background-color: #ececef;
+    background-color: var(--surface-alt);
     border-radius: var(--radius-sm);
-    animation: pulse-flat 1.5s ease-in-out infinite;
+    animation: pulse-flat 1.4s ease-in-out infinite;
   }
 }
 

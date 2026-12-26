@@ -43,21 +43,21 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(APP_URL),
   title: {
-    default: "Dropply Enterprises | B2B Wholesale Hardware, Plywood Fittings & Sanitaryware",
+    default: "Dropply Enterprises | Manufacturer & Direct Seller of Hardware, Plywood Fittings & Sanitaryware",
     template: "%s | Dropply Enterprises",
   },
   description:
-    "Dropply Enterprises (dropply.in) — Zero-inventory B2B wholesale & dropshipping platform for architectural hardware, fasteners, plywood & furniture fittings, and sanitaryware from Yamuna Nagar, Haryana.",
+    "Dropply Enterprises (dropply.in) — Manufacturer and direct seller of architectural hardware, fasteners, plywood & furniture fittings, and sanitaryware from Yamuna Nagar, Haryana.",
   keywords: [
     "Dropply",
     "Dropply Enterprises",
-    "B2B hardware wholesale",
-    "architectural hardware India",
-    "plywood furniture fittings",
-    "sanitaryware wholesale",
-    "screws and fasteners B2B",
-    "Yamuna Nagar hardware hub",
-    "GST wholesale dropshipping",
+    "hardware manufacturer India",
+    "architectural hardware manufacturer",
+    "plywood furniture fittings supplier",
+    "sanitaryware manufacturer",
+    "screws and fasteners manufacturer",
+    "Yamuna Nagar hardware manufacturer",
+    "factory direct GST supply",
   ],
   authors: [{ name: "Dropply Enterprises", url: APP_URL }],
   creator: "Dropply Enterprises",
@@ -86,23 +86,23 @@ export const metadata: Metadata = {
     locale: "en_IN",
     url: APP_URL,
     siteName: "Dropply Enterprises",
-    title: "Dropply Enterprises | B2B Wholesale Hardware, Plywood Fittings & Sanitaryware",
+    title: "Dropply Enterprises | Manufacturer & Direct Seller of Hardware, Plywood Fittings & Sanitaryware",
     description:
-      "Factory-direct B2B wholesale hardware, plywood & furniture fittings, and sanitaryware from Yamuna Nagar, Haryana. Volume slab pricing and GST invoicing.",
+      "Manufacturer and direct seller of architectural hardware, plywood & furniture fittings, and sanitaryware from Yamuna Nagar, Haryana. Volume slab pricing and GST invoicing.",
     images: [
       {
         url: "/images/dropply-logo.png",
         width: 512,
         height: 512,
-        alt: "Dropply Enterprises — B2B Wholesale Platform",
+        alt: "Dropply Enterprises — Manufacturer & Direct Seller",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Dropply Enterprises | B2B Wholesale Hardware & Sanitaryware",
+    title: "Dropply Enterprises | Manufacturer & Direct Seller of Hardware & Sanitaryware",
     description:
-      "Factory-direct B2B wholesale hardware, plywood fittings, and sanitaryware with live slab pricing and GST invoicing.",
+      "Factory-direct manufacturer and seller of hardware, plywood fittings, and sanitaryware with live slab pricing and GST invoicing.",
     images: ["/images/dropply-logo.png"],
   },
 };
@@ -125,7 +125,7 @@ export default function RootLayout({
             logo: `${APP_URL}/images/dropply-logo.png`,
             image: `${CDN_URL}/brand/og-default.png`,
             description:
-              "B2B wholesale & dropshipping platform for architectural hardware, plywood & furniture fittings, and sanitaryware.",
+              "Manufacturer and direct seller of architectural hardware, plywood & furniture fittings, and sanitaryware.",
             address: {
               "@type": "PostalAddress",
               streetAddress: "Khadda Colony, Garhi Road, Old Hamida",

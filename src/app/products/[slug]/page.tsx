@@ -101,6 +101,7 @@ export default async function ProductDetailPage({
         name: true,
         slug: true,
         brand: true,
+        description: true,
         hsnCode: true,
         gstRate: true,
         material: true,

@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { useCartDrawer } from "@/components/cart/cart-context";
 import { toast } from "@/components/ui/toast";
 import { SPRING_SNAPPY, SPRING_SMOOTH } from "@/lib/motion";
+import { ProductDescriptionStack } from "@/components/store/product-description-stack";
 
 export interface StorefrontProductCardData {
   id: string;
@@ -18,6 +19,7 @@ export interface StorefrontProductCardData {
   name: string;
   slug: string;
   brand: string | null;
+  description?: string | null;
   hsnCode: string;
   gstRate: number;
   material: string | null;
@@ -121,6 +123,8 @@ export function StoreProductCard({
               <img
                 src={product.images[0]}
                 alt={product.name}
+                loading="lazy"
+                decoding="async"
                 className="h-full w-full object-contain transition-transform duration-300 ease-[var(--ease-out)] group-hover:scale-[1.05]"
               />
             ) : (
@@ -184,7 +188,7 @@ export function StoreProductCard({
                 shape="pill"
                 className="shrink-0 tnum text-10 px-2 py-0.5"
               >
-                MOQ {firstVariant.moqPacks}
+                MOQ {firstVariant.moqPacks} {firstVariant.packLabel === "1 Pc" ? "pcs" : ""}
               </Badge>
             )}
           </div>
@@ -234,12 +238,12 @@ export function StoreProductCard({
                         dark ? "text-[var(--ink-on-dark-muted)]" : "text-[var(--muted)]"
                       )}
                     >
-                      / box
+                      / {firstVariant.packLabel === "1 Pc" ? "pc" : "box"}
                     </span>
                   </p>
                   {hasBulkDiscount ? (
                     <p className="mt-0.5 text-12 font-semibold tnum text-[var(--sig-ok-fg)]">
-                      Slab from {formatCurrency(lowestSlab)}/box
+                      Slab from {formatCurrency(lowestSlab)}/{firstVariant.packLabel === "1 Pc" ? "pc" : "box"}
                     </p>
                   ) : (
                     <p
@@ -327,6 +331,14 @@ export function StoreProductCard({
                   </p>
                 </div>
               </div>
+
+              {product.description && (
+                <ProductDescriptionStack
+                  description={product.description}
+                  compact
+                  className="mt-4 max-h-40 overflow-y-auto"
+                />
+              )}
 
               {firstVariant && (
                 <div className="mt-5 rounded-[14px] border border-[var(--border)] bg-[var(--surface-alt)] p-4">

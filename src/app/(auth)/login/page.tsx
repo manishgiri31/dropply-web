@@ -3,7 +3,7 @@
 import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Eye, EyeOff, CheckCircle2, AlertCircle } from "lucide-react";
+import { CheckCircle2, AlertCircle } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { GoogleAuthButton } from "@/components/auth/google-auth-button";
 import { OtpInput } from "@/components/auth/otp-input";
@@ -19,7 +19,7 @@ import {
   maskMobile,
 } from "@/components/auth/auth-utils";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Input, PasswordInput } from "@/components/ui/input";
 import { Label } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 
@@ -43,7 +43,6 @@ function LoginContent() {
   const [mobile, setMobile] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [otp, setOtp] = useState("");
 
   // New user 1-step role setup (after passwordless mobile OTP verify)
@@ -278,6 +277,7 @@ function LoginContent() {
 
   return (
     <AuthShell
+      loading={loading || authSuccess}
       title={
         mobileStage === "onboarding"
           ? "Complete your profile"
@@ -319,6 +319,9 @@ function LoginContent() {
           <CheckmarkDraw />
           <p className="mt-4 text-base font-semibold text-[var(--ink)]">Signed in successfully</p>
           <p className="mt-1 text-13 text-[var(--muted)]">Redirecting to your workspace...</p>
+          <div className="mt-5 h-1.5 w-48 overflow-hidden rounded-full bg-[var(--accent-soft)]">
+            <div className="h-full w-full origin-left animate-[pulse-flat_1s_ease-in-out_infinite] rounded-full bg-gradient-to-r from-[var(--accent)] via-[var(--accent-on-dark)] to-[var(--accent)]" />
+          </div>
         </div>
       ) : (
         <>
@@ -526,7 +529,7 @@ function LoginContent() {
                 className={cn(
                   "rounded-pill border py-2.5 text-14 font-semibold transition-colors",
                   onboardRole === r
-                    ? "border-[#0071e3] bg-[var(--accent-soft)] text-[var(--accent)]"
+                    ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
                     : "border-[var(--border)] bg-white text-[var(--ink)] hover:border-[var(--ink)]"
                 )}
               >
@@ -608,26 +611,14 @@ function LoginContent() {
                 Forgot password?
               </Link>
             </div>
-            <div className="relative">
-              <Input
-                id="login-password"
-                type={showPassword ? "text" : "password"}
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
-                className="pr-11"
-                required
-              />
-              <button
-                type="button"
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-2.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-[var(--ink-muted)] hover:bg-[var(--surface-alt)] hover:text-[var(--ink)]"
-              >
-                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-              </button>
-            </div>
+            <PasswordInput
+              id="login-password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter your password"
+              required
+            />
           </div>
 
           <MagneticElement className="w-full">
@@ -774,8 +765,17 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[var(--surface-alt)] text-14 text-[var(--muted)]">
-          Loading sign in...
+        <div className="flex min-h-screen items-center justify-center bg-[var(--surface-alt)] px-4">
+          <div className="relative w-full max-w-[440px] overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-8">
+            <div className="absolute inset-x-0 top-0 h-[3.5px] overflow-hidden bg-[var(--accent-soft)]">
+              <div className="h-full w-1/2 animate-pulse rounded-full bg-gradient-to-r from-transparent via-[var(--accent)] to-[var(--accent-on-dark)]" />
+            </div>
+            <div className="mx-auto h-7 w-36 rounded-sm bg-[var(--surface-alt)]" />
+            <div className="mx-auto mt-3 h-4 w-56 rounded-sm bg-[var(--surface-alt)]" />
+            <div className="mt-7 h-10 w-full rounded-full bg-[var(--surface-alt)]" />
+            <div className="mt-4 h-11 w-full rounded-sm bg-[var(--surface-alt)]" />
+            <div className="mt-4 h-11 w-full rounded-full bg-[var(--surface-alt)]" />
+          </div>
         </div>
       }
     >

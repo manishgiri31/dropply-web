@@ -28,7 +28,15 @@ export function RevealSection({
   delay?: number;
 }) {
   const reduced = useReducedMotion();
-  if (reduced) return <div className={className}>{children}</div>;
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (mounted && reduced) {
+    return <div className={className}>{children}</div>;
+  }
 
   return (
     <motion.div
@@ -180,7 +188,7 @@ export function NumberOdometer({
   className?: string;
 }) {
   const reduced = useReducedMotion();
-  const [current, setCurrent] = useState(reduced ? value : 0);
+  const [current, setCurrent] = useState(0);
   const hasAnimated = useRef(false);
   const spanRef = useRef<HTMLSpanElement>(null);
 
@@ -260,7 +268,7 @@ export function SpotlightReveal({
         className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300"
         style={{
           background:
-            "radial-gradient(460px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(0, 102, 204, 0.09), transparent 70%)",
+            "radial-gradient(460px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(124, 74, 45, 0.09), transparent 70%)",
         }}
       />
       {children}

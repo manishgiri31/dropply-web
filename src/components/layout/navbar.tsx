@@ -15,6 +15,10 @@ import { MobileNav, type NavCategoryLink } from "./mobile-nav";
 
 const CATEGORY_LINKS: NavCategoryLink[] = [
   {
+    label: "Products",
+    href: "/products",
+  },
+  {
     label: "Categories",
     href: "/categories",
   },
@@ -29,10 +33,6 @@ const CATEGORY_LINKS: NavCategoryLink[] = [
   {
     label: "Bundles",
     href: "/bundles",
-  },
-  {
-    label: "Guides",
-    href: "/guides/buying",
   },
 ];
 
@@ -141,23 +141,6 @@ export function Navbar() {
                 </li>
               );
             })}
-            <li>
-              <Link
-                href="/products"
-                className={`relative whitespace-nowrap py-1.5 text-14 font-normal transition-colors hover:text-[var(--accent)] ${
-                  pathname.startsWith("/products") ? "font-semibold text-[var(--accent)]" : "text-[var(--ink-muted-80)]"
-                }`}
-              >
-                All Products
-                {pathname.startsWith("/products") && (
-                  <motion.span
-                    layoutId="nav-active-underline"
-                    transition={SPRING_SNAPPY}
-                    className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-[var(--accent)]"
-                  />
-                )}
-              </Link>
-            </li>
           </ul>
 
           {/* Right Utility Actions */}
@@ -230,7 +213,7 @@ export function Navbar() {
                 onSubmit={handleSearchSubmit}
                 className="mx-auto flex max-w-narrow items-center gap-2.5"
                 role="search"
-                aria-label="Search wholesale catalog"
+                aria-label="Search factory-direct catalog"
               >
                 <SearchInput
                   autoFocus

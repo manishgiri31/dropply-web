@@ -70,7 +70,7 @@ export function Footer() {
         <div className="flex flex-col gap-3 border-b border-[var(--border)] pb-6 md:flex-row md:items-center md:justify-between">
           <DropplyLogo size="sm" />
           <p className="text-14 text-[var(--ink-muted-80)]">
-            Factory-direct B2B hardware, plywood fittings &amp; sanitaryware from Yamuna Nagar, Haryana.{" "}
+            Manufacturer &amp; direct seller of hardware, plywood fittings &amp; sanitaryware from Yamuna Nagar, Haryana.{" "}
             <Link href="/products" className="text-[var(--accent)] hover:underline">
               Browse catalog &rsaquo;
             </Link>

@@ -166,7 +166,7 @@ export function PortalSidebar({
             className="flex items-center gap-2.5 rounded-lg border border-[var(--border-subtle)] px-3 py-2 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-card-hover)] hover:text-[var(--text-primary)]"
           >
             <ArrowLeft size={14} />
-            Wholesale Storefront
+            Product Storefront
           </Link>
         </div>
       </nav>

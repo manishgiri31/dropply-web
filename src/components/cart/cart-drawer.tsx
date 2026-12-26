@@ -67,7 +67,7 @@ export function CartDrawer() {
           <motion.aside
             role="dialog"
             aria-modal="true"
-            aria-label="Wholesale Cart"
+            aria-label="Order Cart"
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
@@ -99,7 +99,7 @@ export function CartDrawer() {
             </div>
 
             <div className="sr-only" aria-live="polite">
-              {itemCount} {itemCount === 1 ? "box" : "boxes"} in wholesale cart.
+              {itemCount} {itemCount === 1 ? "box" : "boxes"} in cart.
             </div>
 
             {/* Body */}
@@ -113,7 +113,7 @@ export function CartDrawer() {
                     Sign in to view your cart
                   </h3>
                   <p className="mt-1.5 max-w-[28ch] text-14 text-[var(--muted)]">
-                    Access box-packed wholesale pricing, MOQ slabs, and GST invoicing.
+                    Access factory-direct pricing, MOQ slabs, and GST invoicing.
                   </p>
                   <div className="mt-6 flex w-full max-w-xs flex-col gap-2.5">
                     <Button asChild variant="primary" block onClick={closeCart}>
@@ -133,7 +133,7 @@ export function CartDrawer() {
                     Buyer account required
                   </h3>
                   <p className="mt-1.5 max-w-[30ch] text-14 text-[var(--muted)]">
-                    Wholesale cart ordering is available for registered B2B buyer accounts.
+                    Direct carton ordering is available for registered buyer accounts.
                   </p>
                   <Button asChild variant="secondary" className="mt-6" onClick={closeCart}>
                     <Link href="/products">Browse Catalog</Link>
@@ -162,7 +162,7 @@ export function CartDrawer() {
                     <ShoppingBag size={22} strokeWidth={1.5} />
                   </div>
                   <h3 className="text-17 font-semibold text-[var(--ink)]">
-                    Your wholesale cart is empty
+                    Your cart is empty
                   </h3>
                   <p className="mt-1.5 max-w-[28ch] text-14 text-[var(--muted)]">
                     Add box packs from Hardware, Plywood &amp; Furniture Fittings, or Sanitaryware.

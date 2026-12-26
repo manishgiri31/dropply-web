@@ -20,7 +20,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input, SearchInput } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
+import { SkeletonProductGrid } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { BreadcrumbJsonLd, WebPageJsonLd } from "@/components/seo/json-ld";
 import { EASE_EXPO, SPRING_SNAPPY, SPRING_SMOOTH } from "@/lib/motion";
@@ -106,7 +106,7 @@ function ProductsExplorer() {
     [category, query, material, brand, minPrice, maxPrice, maxMoq, inStock, sort, page, router]
   );
 
-  const loadProducts = useCallback(() => {
+  const loadProducts = useCallback((signal?: AbortSignal) => {
     setLoading(true);
     setFetchError(false);
     const params = new URLSearchParams({
@@ -123,7 +123,7 @@ function ProductsExplorer() {
     if (maxMoq.trim()) params.set("maxMoq", maxMoq.trim());
     if (inStock) params.set("inStock", "true");
 
-    fetch(`/api/products?${params.toString()}`)
+    fetch(`/api/products?${params.toString()}`, { signal })
       .then((r) => {
         if (!r.ok) throw new Error("Fetch failed");
         return r.json();
@@ -133,17 +133,27 @@ function ProductsExplorer() {
         setTotal(d.pagination?.total ?? 0);
         setTotalPages(Math.max(1, d.pagination?.totalPages ?? 1));
       })
-      .catch(() => {
+      .catch((err) => {
+        if (err instanceof Error && err.name === "AbortError") return;
         setFetchError(true);
         setProducts([]);
         setTotal(0);
         setTotalPages(1);
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (!signal?.aborted) setLoading(false);
+      });
   }, [category, query, material, brand, minPrice, maxPrice, maxMoq, inStock, sort, page]);
 
   useEffect(() => {
-    loadProducts();
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      loadProducts(controller.signal);
+    }, 180);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
   }, [loadProducts]);
 
   function clearAll() {
@@ -359,21 +369,13 @@ function ProductsExplorer() {
         <span className="font-medium text-[var(--ink)]">All Products</span>
       </nav>
 
-      {/* Editorial Header */}
-      <div className="border-b border-[var(--border)] pb-6">
-        <p className="font-mono text-12 font-semibold uppercase tracking-eyebrow text-[var(--accent)]">
-          B2B Wholesale Catalog
-        </p>
-        <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="text-[clamp(28px,4vw,40px)] font-semibold leading-[1.1] tracking-tight text-[var(--ink)]">
-              All wholesale products
-            </h1>
-            <p className="mt-1.5 text-14 text-[var(--muted)]">
-              Factory-direct cartons with live MOQ, slab tiers, and HSN GST invoicing.
-            </p>
-          </div>
-          <p className="text-14 font-semibold tnum text-[var(--ink)]">
+      {/* Minimal Catalog Header */}
+      <div className="border-b border-[var(--border)] pb-5">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <h1 className="text-[clamp(26px,3.6vw,34px)] font-semibold leading-[1.1] tracking-tight text-[var(--ink)]">
+            Products
+          </h1>
+          <p className="text-13 font-medium tnum text-[var(--muted)]">
             {loading ? "Updating..." : `${total} ${total === 1 ? "SKU" : "SKUs"}`}
           </p>
         </div>
@@ -507,17 +509,16 @@ function ProductsExplorer() {
 
         <div className="min-w-0 flex-1">
           {loading ? (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-              {Array.from({ length: 8 }).map((_, i) => (
-                <Skeleton key={i} className="h-[360px] rounded-[18px]" />
-              ))}
-            </div>
+            <SkeletonProductGrid
+              count={8}
+              colsClass="grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
+            />
           ) : fetchError ? (
             <EmptyState
               title="Could not load products"
               description="There was a temporary issue fetching the wholesale catalog."
               action={
-                <Button variant="primary" onClick={loadProducts}>
+                <Button variant="primary" onClick={() => loadProducts()}>
                   Retry
                 </Button>
               }
@@ -665,11 +666,7 @@ export default function ProductsPage() {
         <Suspense
           fallback={
             <div className="mx-auto max-w-page px-4 py-12 md:px-6 lg:px-8">
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                {Array.from({ length: 8 }).map((_, i) => (
-                  <Skeleton key={i} className="h-[360px] rounded-[18px]" />
-                ))}
-              </div>
+              <SkeletonProductGrid count={8} />
             </div>
           }
         >

@@ -122,11 +122,6 @@ export default async function CategoryDetailPage({
               <h1 className="mt-2 text-[clamp(28px,4vw,40px)] font-semibold leading-[1.1] tracking-tight text-[var(--ink)]">
                 {category.name}
               </h1>
-              {category.description && (
-                <p className="mt-2 max-w-[60ch] text-15 text-[var(--muted)]">
-                  {category.description}
-                </p>
-              )}
             </div>
             <div className="flex items-center gap-3">
               <span className="text-14 font-semibold tnum text-[var(--ink)]">

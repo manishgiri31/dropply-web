@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck, Layers, Truck } from "lucide-react";
+import { motion } from "motion/react";
 import { DropplyLogo } from "@/components/brand/dropply-logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { SpotlightReveal, TextDecode } from "@/components/motion/creative-effects";
@@ -12,6 +13,7 @@ interface AuthShellProps {
   subtitle?: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
+  loading?: boolean;
 }
 
 const HIGHLIGHTS = [
@@ -39,7 +41,7 @@ const HIGHLIGHTS = [
  * Split-screen Auth Shell with cursor spotlight, subtle liquid gradient orbs,
  * TextDecode headline, staggered entrance, and Dark Mode Wipe toggle.
  */
-export function AuthShell({ title, subtitle, children, footer }: AuthShellProps) {
+export function AuthShell({ title, subtitle, children, footer, loading = false }: AuthShellProps) {
   const [activeIdx, setActiveIdx] = useState(0);
 
   useEffect(() => {
@@ -142,7 +144,24 @@ export function AuthShell({ title, subtitle, children, footer }: AuthShellProps)
         </header>
 
         <main className="relative z-10 mx-auto my-auto w-full max-w-[440px] py-8 animate-slide-up">
-          <div className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)]/95 p-7 backdrop-blur-md sm:p-8">
+          <div className="relative overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--surface)]/95 p-7 backdrop-blur-md sm:p-8">
+            {loading && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[3.5px] overflow-hidden bg-[var(--accent-soft)]"
+              >
+                <motion.div
+                  initial={{ x: "-100%" }}
+                  animate={{ x: "200%" }}
+                  transition={{
+                    repeat: Infinity,
+                    duration: 1.15,
+                    ease: [0.4, 0, 0.2, 1],
+                  }}
+                  className="h-full w-1/2 rounded-full bg-gradient-to-r from-transparent via-[var(--accent)] to-[var(--accent-on-dark)]"
+                />
+              </div>
+            )}
             <div className="mb-6 text-center">
               <h1 className="text-[28px] font-semibold leading-[1.14] tracking-[-0.015em] text-[var(--ink)]">
                 <TextDecode text={title} />

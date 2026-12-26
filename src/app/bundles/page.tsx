@@ -77,11 +77,8 @@ export default function BundlesPage() {
             <Layers size={14} /> Project Kits
           </div>
           <h1 className="mt-2 text-title-sm font-semibold tracking-tight md:text-title">
-            Wholesale Trade Bundles
+            Product Bundles
           </h1>
-          <p className="mt-3 text-body text-[var(--muted)]">
-            Pre-matched components verified for thread, gauge, and mounting compatibility—packed for immediate dispatch.
-          </p>
         </div>
 
         <div className="mt-10 grid gap-6 lg:grid-cols-3">

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" fill="none">
+  <rect width="600" height="450" fill="#f5f5f7"/>
+  <ellipse cx="300" cy="350" rx="210" ry="20" fill="#e2e2e7"/>
+  <!-- 5-Hook Khunti Rail -->
+  <rect x="90" y="105" width="420" height="28" rx="6" fill="url(#allied)" stroke="#71717a" stroke-width="2"/>
+  <path d="M135 133 L135 162 C135 172 150 172 150 162" stroke="#71717a" stroke-width="6" stroke-linecap="round"/>
+  <path d="M215 133 L215 162 C215 172 230 172 230 162" stroke="#71717a" stroke-width="6" stroke-linecap="round"/>
+  <path d="M295 133 L295 162 C295 172 310 172 310 162" stroke="#71717a" stroke-width="6" stroke-linecap="round"/>
+  <path d="M375 133 L375 162 C375 172 390 172 390 162" stroke="#71717a" stroke-width="6" stroke-linecap="round"/>
+  <path d="M455 133 L455 162 C455 172 470 172 470 162" stroke="#71717a" stroke-width="6" stroke-linecap="round"/>
+  <!-- Grab Bar -->
+  <circle cx="135" cy="275" r="24" fill="url(#allied)" stroke="#71717a" stroke-width="2"/>
+  <circle cx="465" cy="275" r="24" fill="url(#allied)" stroke="#71717a" stroke-width="2"/>
+  <path d="M135 275 L165 235 L435 235 L465 275" stroke="url(#allied)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <defs>
+    <linearGradient id="allied" x1="90" y1="105" x2="510" y2="290" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffffff"/><stop offset="0.5" stop-color="#d4d4d8"/><stop offset="1" stop-color="#71717a"/>
+    </linearGradient>
+  </defs>
+</svg>

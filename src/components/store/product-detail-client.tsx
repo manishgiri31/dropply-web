@@ -13,15 +13,11 @@ import {
   Truck,
   ChevronLeft,
   ChevronRight,
-  Tag,
-  ShieldCheck,
-  RotateCcw,
   Star,
   Heart,
   Share2,
   Check,
   Maximize2,
-  MessageSquare,
   X,
 } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
@@ -32,16 +28,7 @@ import {
 } from "@/components/store/product-card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableHead,
-  TableCell,
-} from "@/components/ui/table";
 import { toast } from "@/components/ui/toast";
 import { useCartDrawer } from "@/components/cart/cart-context";
 import {
@@ -52,6 +39,7 @@ import {
   buildShippingDetailsSchema,
 } from "@/components/seo/json-ld";
 import { RevealSection } from "@/components/motion/creative-effects";
+import { ProductDescriptionStack } from "@/components/store/product-description-stack";
 import { EASE_EXPO, SPRING_SNAPPY, SPRING_SMOOTH } from "@/lib/motion";
 import { formatCurrency } from "@/lib/utils";
 import { roundToPaise } from "@/lib/pricing/round";
@@ -479,85 +467,266 @@ export function ProductDetailClient({
             </div>
           </div>
 
-          {/* Right Column: Purchase & B2B Details */}
+          {/* Right Column: Minimal Purchase & Specs */}
           <div className="lg:col-span-6">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="neutral">{product.category.name}</Badge>
+            <div className="flex flex-wrap items-center gap-2 text-12 text-[var(--muted)]">
+              <Link
+                href={`/categories/${product.category.slug}`}
+                className="font-medium text-[var(--accent)] hover:underline"
+              >
+                {product.category.name}
+              </Link>
               {product.brand && (
-                <Link href={`/products?brand=${encodeURIComponent(product.brand)}`}>
-                  <Badge variant="accent">{product.brand}</Badge>
-                </Link>
+                <>
+                  <span>·</span>
+                  <Link
+                    href={`/products?brand=${encodeURIComponent(product.brand)}`}
+                    className="hover:text-[var(--ink)]"
+                  >
+                    {product.brand}
+                  </Link>
+                </>
               )}
-              <span className="font-mono text-12 text-[var(--muted)]">
-                HSN {product.hsnCode} · {product.gstRate}% GST
-              </span>
+              <span>·</span>
+              <span className="font-mono">HSN {product.hsnCode}</span>
             </div>
 
-            <h1 className="mt-3 text-title-sm font-semibold tracking-tight text-[var(--ink)] md:text-title">
+            <h1 className="mt-2 text-title-sm font-semibold tracking-tight text-[var(--ink)] md:text-title">
               {product.name}
             </h1>
 
-            <div className="mt-3 flex flex-wrap items-center gap-3 text-13">
+            <div className="mt-2.5 flex flex-wrap items-center gap-3 text-13">
+              {isOutOfStock ? (
+                <Badge variant="tone" tone="danger">Out of Stock</Badge>
+              ) : variant.stockPacks <= 5 ? (
+                <Badge variant="tone" tone="warn">Low Stock · {variant.stockPacks} left</Badge>
+              ) : (
+                <Badge variant="tone" tone="ok">In Stock</Badge>
+              )}
               {ratingStats && (
                 <button
                   type="button"
                   onClick={() => setActiveTab("reviews")}
-                  className="inline-flex items-center gap-1.5 font-medium text-[var(--ink)] hover:text-[var(--accent)]"
+                  className="inline-flex items-center gap-1 text-[var(--ink)] hover:text-[var(--accent)]"
                 >
-                  <Star size={15} className="fill-amber-400 text-amber-400" />
+                  <Star size={14} className="fill-amber-400 text-amber-400" />
                   <span className="tnum font-semibold">{ratingStats.avg}</span>
-                  <span className="text-[var(--muted)]">({ratingStats.total} reviews)</span>
+                  <span className="text-[var(--muted)]">({ratingStats.total})</span>
                 </button>
               )}
-              {isOutOfStock ? (
-                <Badge variant="tone" tone="danger">Out of Stock</Badge>
-              ) : variant.stockPacks <= 5 ? (
-                <Badge variant="tone" tone="warn">Low Stock · {variant.stockPacks} packs left</Badge>
-              ) : (
-                <Badge variant="tone" tone="ok">In Stock · {variant.stockPacks} packs ready</Badge>
-              )}
-              <span className="text-12 text-[var(--muted)]">
-                Supplier: <strong className="text-[var(--ink)]">{product.supplier.firmName}</strong>
-              </span>
             </div>
 
             {product.description && (
-              <p className="mt-4 text-body leading-relaxed text-[var(--muted)]">
-                {product.description}
-              </p>
+              <ProductDescriptionStack
+                description={product.description}
+                compact
+                className="mt-5"
+              />
             )}
 
-            {/* Price Card */}
-            <div className="mt-6 rounded-[18px] border border-[var(--border)] bg-[var(--surface-alt)] p-5">
+            {/* Unified Purchase Box */}
+            <div className="mt-6 rounded-[18px] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-5">
               {variant ? (
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <div>
-                    <div className="text-12 uppercase tracking-wide text-[var(--muted)]">
-                      B2B Pack Price (Ex-GST)
-                    </div>
-                    <div className="mt-1 flex items-baseline gap-3">
-                      <span className="tnum text-3xl font-semibold text-[var(--ink)]">
-                        {formatCurrency(unitPrice)}
-                      </span>
-                      <span className="text-12 text-[var(--muted)]">
-                        / {variant.packLabel} ({variant.unitsPerPack} pcs)
-                      </span>
-                      {variant.mrp && variant.mrp > unitPrice && (
-                        <span className="tnum text-14 text-[var(--muted)] line-through">
-                          MRP {formatCurrency(variant.mrp)}
+                <>
+                  {/* Price Row */}
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div>
+                      <div className="flex items-baseline gap-2.5">
+                        <span className="tnum text-3xl font-semibold text-[var(--ink)]">
+                          {formatCurrency(unitPrice)}
                         </span>
+                        <span className="text-13 text-[var(--muted)]">
+                          / {variant.packLabel} ({variant.unitsPerPack} pcs)
+                        </span>
+                        {variant.mrp && variant.mrp > unitPrice && (
+                          <span className="tnum text-13 text-[var(--muted)] line-through">
+                            {formatCurrency(variant.mrp)}
+                          </span>
+                        )}
+                      </div>
+                      {variant.unitsPerPack > 1 && (
+                        <div className="mt-0.5 text-12 text-[var(--muted)] tnum">
+                          {formatCurrency(roundToPaise(unitPrice / variant.unitsPerPack))} / pc · +{product.gstRate}% GST
+                        </div>
                       )}
                     </div>
-                    {variant.unitsPerPack > 1 && (
-                      <div className="mt-1 text-12 text-[var(--muted)] tnum">
-                        {formatCurrency(roundToPaise(unitPrice / variant.unitsPerPack))} per piece
-                      </div>
-                    )}
                   </div>
-                  <Badge variant="tone" tone="ok">
-                    GST ITC {product.gstRate}%
-                  </Badge>
-                </div>
+
+                  {/* Variant Pills (only show selector when multiple variants exist) */}
+                  {product.variants.length > 1 && (
+                    <div>
+                      <div className="mb-2 text-12 font-medium text-[var(--muted)]">
+                        Pack / Size
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {product.variants.map((v) => {
+                          const isSelected = v.id === variant.id;
+                          const unavailable = v.stockPacks <= 0;
+                          return (
+                            <button
+                              key={v.id}
+                              type="button"
+                              disabled={unavailable}
+                              onClick={() => {
+                                setSelectedVariantId(v.id);
+                                setPacksQty(v.moqPacks);
+                                setSelectedImgIdx(0);
+                              }}
+                              className={`rounded-full border px-3.5 py-1.5 text-12 font-medium transition-colors ${
+                                unavailable
+                                  ? "cursor-not-allowed border-[var(--border-soft)] opacity-45"
+                                  : isSelected
+                                    ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] font-semibold"
+                                    : "border-[var(--border)] bg-[var(--surface-alt)] text-[var(--ink)] hover:border-[var(--border-strong)]"
+                              }`}
+                            >
+                              {v.packLabel}
+                              {v.sizeSpec ? ` · ${v.sizeSpec}` : ""}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Interactive Volume Slab Strip */}
+                  {variant.pricingSlabs.length > 0 && (
+                    <div>
+                      <div className="mb-2 text-12 font-medium text-[var(--muted)]">
+                        Volume Pricing (tap to apply)
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {variant.pricingSlabs.map((slab) => {
+                          const active = activeSlab?.id === slab.id;
+                          const pct =
+                            variant.baseBuyerPrice > 0
+                              ? Math.round(
+                                  ((variant.baseBuyerPrice - slab.buyerUnitPrice) /
+                                    variant.baseBuyerPrice) *
+                                    100
+                                )
+                              : 0;
+                          return (
+                            <button
+                              key={slab.id}
+                              type="button"
+                              onClick={() =>
+                                setPacksQty(
+                                  Math.min(
+                                    Math.max(variant.moqPacks, slab.minPacks),
+                                    Math.max(variant.moqPacks, variant.stockPacks)
+                                  )
+                                )
+                              }
+                              className={`rounded-[12px] border px-3 py-1.5 text-left text-12 transition-colors ${
+                                active
+                                  ? "border-[var(--accent)] bg-[var(--accent-soft)]"
+                                  : "border-[var(--border)] bg-[var(--surface-alt)] hover:border-[var(--border-strong)]"
+                              }`}
+                            >
+                              <span className="tnum font-medium text-[var(--ink)]">
+                                {slab.minPacks}
+                                {slab.maxPacks ? `–${slab.maxPacks}` : "+"}: {formatCurrency(slab.buyerUnitPrice)}
+                              </span>
+                              {pct > 0 && (
+                                <span className="ml-1.5 font-semibold text-[var(--sig-ok-fg)]">
+                                  -{pct}%
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Quantity & Total Row */}
+                  <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-soft)] pt-4">
+                    <div className="flex items-center gap-3">
+                      <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] p-1">
+                        <button
+                          type="button"
+                          aria-label="Decrease quantity"
+                          disabled={isOutOfStock || packsQty <= variant.moqPacks}
+                          onClick={() =>
+                            setPacksQty((q) => Math.max(variant.moqPacks, q - 1))
+                          }
+                          className="grid h-8 w-8 place-items-center rounded-full hover:bg-[var(--surface-alt)] disabled:opacity-40"
+                        >
+                          <Minus size={14} />
+                        </button>
+                        <input
+                          type="number"
+                          min={variant.moqPacks}
+                          max={variant.stockPacks}
+                          disabled={isOutOfStock}
+                          value={packsQty}
+                          onChange={(e) => {
+                            const v = Number(e.target.value) || variant.moqPacks;
+                            setPacksQty(
+                              Math.min(
+                                Math.max(variant.moqPacks, v),
+                                Math.max(variant.moqPacks, variant.stockPacks)
+                              )
+                            );
+                          }}
+                          className="tnum w-12 bg-transparent text-center text-14 font-semibold focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          aria-label="Increase quantity"
+                          disabled={isOutOfStock || packsQty >= variant.stockPacks}
+                          onClick={() =>
+                            setPacksQty((q) => Math.min(variant.stockPacks, q + 1))
+                          }
+                          className="grid h-8 w-8 place-items-center rounded-full hover:bg-[var(--surface-alt)] disabled:opacity-40"
+                        >
+                          <Plus size={14} />
+                        </button>
+                      </div>
+                      <span className="text-12 text-[var(--muted)]">
+                        MOQ {variant.moqPacks}
+                      </span>
+                    </div>
+
+                    <div className="text-right">
+                      <div className="tnum text-xl font-semibold text-[var(--ink)]">
+                        {formatCurrency(totalWithGst)}
+                      </div>
+                      <div className="text-11 text-[var(--muted)]">
+                        incl. {product.gstRate}% GST
+                        {totalSavings > 0 ? ` · Saving ${formatCurrency(totalSavings)}` : ""}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Primary CTA */}
+                  <div className="flex flex-col gap-2.5 sm:flex-row">
+                    <Button
+                      onClick={handleAddToCart}
+                      loading={submitting}
+                      disabled={isOutOfStock}
+                      size="lg"
+                      className="flex-1"
+                    >
+                      {addedSuccess ? (
+                        <>
+                          <CheckCircle2 size={18} /> Added to Cart
+                        </>
+                      ) : (
+                        <>
+                          <ShoppingBag size={18} />{" "}
+                          {isOutOfStock ? "Out of Stock" : "Add to Cart"}
+                        </>
+                      )}
+                    </Button>
+                    <Button asChild variant="secondary" size="lg">
+                      <Link href={`/contact?subject=quote&sku=${encodeURIComponent(product.sku)}`}>
+                        Bulk Quote
+                      </Link>
+                    </Button>
+                  </div>
+                </>
               ) : (
                 <div className="text-14 font-medium text-[var(--ink)]">
                   Custom bulk pricing available —{" "}
@@ -568,273 +737,50 @@ export function ProductDetailClient({
               )}
             </div>
 
-            {/* Variants */}
-            {product.variants.length > 0 && (
-              <div className="mt-6">
-                <div className="text-14 font-semibold text-[var(--ink)]">
-                  Select Pack / Specification
-                </div>
-                <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
-                  {product.variants.map((v) => {
-                    const isSelected = v.id === variant?.id;
-                    const unavailable = v.stockPacks <= 0;
-                    return (
-                      <button
-                        key={v.id}
-                        type="button"
-                        disabled={unavailable}
-                        onClick={() => {
-                          setSelectedVariantId(v.id);
-                          setPacksQty(v.moqPacks);
-                          setSelectedImgIdx(0);
-                        }}
-                        className={`relative rounded-[14px] border p-3.5 text-left transition-colors ${
-                          unavailable
-                            ? "cursor-not-allowed border-[var(--border-soft)] bg-[var(--surface-alt)] opacity-55"
-                            : isSelected
-                              ? "border-[var(--accent)]"
-                              : "border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)]"
-                        }`}
-                      >
-                        {isSelected && (
-                          <motion.span
-                            layoutId="pdp-variant-highlight"
-                            transition={SPRING_SNAPPY}
-                            className="pointer-events-none absolute inset-0 rounded-[13px] bg-[var(--accent-soft)]"
-                          />
-                        )}
-                        <div className="relative z-10 flex items-center justify-between gap-2">
-                          <span className="text-14 font-semibold text-[var(--ink)]">
-                            {v.packLabel}
-                          </span>
-                          <span className="tnum text-14 font-semibold text-[var(--accent)]">
-                            {formatCurrency(v.baseBuyerPrice)}
-                          </span>
-                        </div>
-                        <div className="relative z-10 mt-1 flex flex-wrap gap-x-2 text-12 text-[var(--muted)]">
-                          <span>{v.unitsPerPack} pcs</span>
-                          {v.sizeSpec && <span>· {v.sizeSpec}</span>}
-                          {(v.finish || v.color) && (
-                            <span>· {[v.finish, v.color].filter(Boolean).join(" / ")}</span>
-                          )}
-                          <span>· MOQ {v.moqPacks}</span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* Volume Pricing Slabs */}
-            {variant && variant.pricingSlabs.length > 0 && (
-              <Card className="mt-6 overflow-hidden">
-                <div className="flex items-center gap-2 border-b border-[var(--border)] bg-[var(--surface-alt)] px-4 py-3 text-12 font-semibold uppercase tracking-wide text-[var(--muted)]">
-                  <Tag size={14} className="text-[var(--accent)]" />
-                  Volume Slab Pricing (Ex-GST)
-                </div>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Carton Quantity</TableHead>
-                      <TableHead className="text-right">Price / Pack</TableHead>
-                      <TableHead className="text-right">Savings</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {variant.pricingSlabs.map((slab) => {
-                      const active = activeSlab?.id === slab.id;
-                      const pct =
-                        variant.baseBuyerPrice > 0
-                          ? Math.round(
-                              ((variant.baseBuyerPrice - slab.buyerUnitPrice) /
-                                variant.baseBuyerPrice) *
-                                100
-                            )
-                          : 0;
-                      return (
-                        <TableRow
-                          key={slab.id}
-                          className={active ? "bg-[var(--accent-soft)]" : ""}
-                        >
-                          <TableCell className="tnum font-medium">
-                            {slab.minPacks}
-                            {slab.maxPacks ? `–${slab.maxPacks}` : "+"} packs
-                          </TableCell>
-                          <TableCell className="tnum text-right font-semibold">
-                            {formatCurrency(slab.buyerUnitPrice)}
-                          </TableCell>
-                          <TableCell className="tnum text-right text-[var(--sig-ok-fg)]">
-                            {pct > 0 ? `${pct}% off` : "Base"}
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
-                  </TableBody>
-                </Table>
-              </Card>
-            )}
-
-            {/* Quantity + Add to Cart + Quote */}
-            {variant && (
-              <div className="mt-6 rounded-[18px] border border-[var(--border)] bg-[var(--surface)] p-5">
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div>
-                    <div className="text-12 font-medium text-[var(--muted)]">
-                      Quantity (MOQ: {variant.moqPacks} packs)
-                    </div>
-                    <div className="mt-2 inline-flex items-center gap-2 rounded-full border border-[var(--border)] p-1">
-                      <button
-                        type="button"
-                        aria-label="Decrease quantity"
-                        disabled={isOutOfStock || packsQty <= variant.moqPacks}
-                        onClick={() =>
-                          setPacksQty((q) => Math.max(variant.moqPacks, q - 1))
-                        }
-                        className="grid h-8 w-8 place-items-center rounded-full hover:bg-[var(--surface-alt)] disabled:opacity-40"
-                      >
-                        <Minus size={14} />
-                      </button>
-                      <input
-                        type="number"
-                        min={variant.moqPacks}
-                        max={variant.stockPacks}
-                        disabled={isOutOfStock}
-                        value={packsQty}
-                        onChange={(e) => {
-                          const v = Number(e.target.value) || variant.moqPacks;
-                          setPacksQty(
-                            Math.min(
-                              Math.max(variant.moqPacks, v),
-                              Math.max(variant.moqPacks, variant.stockPacks)
-                            )
-                          );
-                        }}
-                        className="tnum w-14 bg-transparent text-center text-14 font-semibold focus:outline-none"
-                      />
-                      <button
-                        type="button"
-                        aria-label="Increase quantity"
-                        disabled={isOutOfStock || packsQty >= variant.stockPacks}
-                        onClick={() =>
-                          setPacksQty((q) => Math.min(variant.stockPacks, q + 1))
-                        }
-                        className="grid h-8 w-8 place-items-center rounded-full hover:bg-[var(--surface-alt)] disabled:opacity-40"
-                      >
-                        <Plus size={14} />
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="text-right">
-                    <div className="text-12 text-[var(--muted)]">
-                      Total incl. GST ({product.gstRate}%)
-                    </div>
-                    <div className="tnum text-2xl font-semibold text-[var(--ink)]">
-                      {formatCurrency(totalWithGst)}
-                    </div>
-                    {totalSavings > 0 && (
-                      <div className="tnum text-12 font-medium text-[var(--sig-ok-fg)]">
-                        Saving {formatCurrency(totalSavings)} on slab pricing
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
-                  <Button
-                    onClick={handleAddToCart}
-                    loading={submitting}
-                    disabled={isOutOfStock}
-                    size="lg"
-                    className="flex-1"
-                  >
-                    {addedSuccess ? (
-                      <>
-                        <CheckCircle2 size={18} /> Added to Cart
-                      </>
-                    ) : (
-                      <>
-                        <ShoppingBag size={18} />{" "}
-                        {isOutOfStock ? "Out of Stock" : "Add to Wholesale Cart"}
-                      </>
-                    )}
-                  </Button>
-                  <Button asChild variant="secondary" size="lg">
-                    <Link href={`/contact?subject=quote&sku=${encodeURIComponent(product.sku)}`}>
-                      <MessageSquare size={16} /> Request Quote
-                    </Link>
-                  </Button>
-                </div>
-              </div>
-            )}
-
-            {/* Pincode Delivery & Shipping Check */}
-            <div className="mt-6 rounded-[18px] border border-[var(--border)] bg-[var(--surface-alt)] p-5">
-              <div className="flex items-center justify-between gap-2 text-14 font-semibold text-[var(--ink)]">
-                <span className="flex items-center gap-2">
-                  <Truck size={16} className="text-[var(--accent)]" />
-                  Delivery &amp; Freight Estimate
-                </span>
-                <Link href="/shipping-and-delivery" className="text-12 font-medium text-[var(--accent)] hover:underline">
-                  Shipping policy
-                </Link>
-              </div>
-              <form onSubmit={handleCheckPincode} className="mt-3 flex gap-2">
+            {/* Compact Pincode Check & Policy Line */}
+            <div className="mt-4 space-y-3">
+              <form onSubmit={handleCheckPincode} className="flex items-center gap-2">
+                <Truck size={15} className="shrink-0 text-[var(--muted)]" />
                 <Input
                   value={pincode}
                   onChange={(e) => setPincode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                  placeholder="Enter 6-digit delivery pincode"
+                  placeholder="Check delivery pincode (e.g. 135001)"
                   maxLength={6}
+                  className="h-9 text-13"
                 />
-                <Button type="submit" variant="secondary" loading={pinLoading}>
+                <Button type="submit" variant="secondary" size="sm" loading={pinLoading}>
                   Check
                 </Button>
               </form>
               {pinResult && (
-                <div className="mt-3 text-12">
+                <div className="text-12">
                   {pinResult.serviceable ? (
-                    <div className="flex items-center gap-2 text-[var(--sig-ok-fg)]">
-                      <CheckCircle2 size={15} />
-                      <span>
-                        Serviceable ({pinResult.pincode}) · Est.{" "}
-                        {pinResult.estimatedDays ?? 3}–{(pinResult.estimatedDays ?? 3) + 2} days
-                        {pinResult.cheapestRate != null
-                          ? ` · Shipping from ${formatCurrency(pinResult.cheapestRate)}`
-                          : ""}
-                      </span>
-                    </div>
+                    <span className="inline-flex items-center gap-1.5 text-[var(--sig-ok-fg)]">
+                      <CheckCircle2 size={14} />
+                      Est. {pinResult.estimatedDays ?? 3}–{(pinResult.estimatedDays ?? 3) + 2} days
+                      {pinResult.cheapestRate != null
+                        ? ` · Shipping from ${formatCurrency(pinResult.cheapestRate)}`
+                        : ""}
+                    </span>
                   ) : (
-                    <div className="text-[var(--sig-danger-fg)]">
-                      {pinResult.error || "Currently not serviceable at this pincode."}
-                    </div>
+                    <span className="text-[var(--sig-danger-fg)]">
+                      {pinResult.error || "Not serviceable at this pincode."}
+                    </span>
                   )}
                 </div>
               )}
-            </div>
 
-            {/* Trust Links */}
-            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <Link
-                href="/returns-and-exchanges"
-                className="flex items-start gap-3 rounded-[14px] border border-[var(--border)] p-3.5 transition-colors hover:border-[var(--accent)]"
-              >
-                <RotateCcw size={18} className="mt-0.5 shrink-0 text-[var(--accent)]" />
-                <div>
-                  <div className="text-13 font-semibold text-[var(--ink)]">Returns &amp; Exchanges</div>
-                  <div className="text-12 text-[var(--muted)]">View return policy terms</div>
-                </div>
-              </Link>
-              <Link
-                href="/warranty"
-                className="flex items-start gap-3 rounded-[14px] border border-[var(--border)] p-3.5 transition-colors hover:border-[var(--accent)]"
-              >
-                <ShieldCheck size={18} className="mt-0.5 shrink-0 text-[var(--accent)]" />
-                <div>
-                  <div className="text-13 font-semibold text-[var(--ink)]">{product.warranty}</div>
-                  <div className="text-12 text-[var(--muted)]">GST Tax Invoice included</div>
-                </div>
-              </Link>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-12 text-[var(--muted)]">
+                <span>{product.warranty}</span>
+                <span>·</span>
+                <Link href="/returns-and-exchanges" className="hover:text-[var(--ink)] hover:underline">
+                  Returns policy
+                </Link>
+                <span>·</span>
+                <Link href="/shipping-and-delivery" className="hover:text-[var(--ink)] hover:underline">
+                  Shipping info
+                </Link>
+              </div>
             </div>
           </div>
         </div>

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Search } from "lucide-react";
+import { Eye, EyeOff, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const inputBase =
@@ -27,6 +27,39 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
   )
 );
 Input.displayName = "Input";
+
+export interface PasswordInputProps extends Omit<InputProps, "type"> {
+  containerClassName?: string;
+}
+
+export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
+  ({ className, containerClassName, invalid, ...props }, ref) => {
+    const [visible, setVisible] = React.useState(false);
+
+    return (
+      <div className={cn("relative w-full", containerClassName)}>
+        <input
+          ref={ref}
+          type={visible ? "text" : "password"}
+          aria-invalid={invalid || props["aria-invalid"] || undefined}
+          className={cn(inputBase, "h-11 rounded-md pr-11", invalid && inputError, className)}
+          {...props}
+        />
+        <button
+          type="button"
+          aria-label={visible ? "Hide password" : "Show password"}
+          aria-pressed={visible}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => setVisible((v) => !v)}
+          className="absolute right-2 top-1/2 z-10 grid h-8 w-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-[var(--ink-muted)] transition-colors hover:bg-[var(--surface-alt)] hover:text-[var(--ink)]"
+        >
+          {visible ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+        </button>
+      </div>
+    );
+  }
+);
+PasswordInput.displayName = "PasswordInput";
 
 export interface SearchInputProps extends Omit<InputProps, "type"> {
   containerClassName?: string;

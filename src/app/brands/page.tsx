@@ -83,15 +83,9 @@ export default function BrandsPage() {
 
       <main className="mx-auto w-full max-w-page flex-1 px-4 py-10 md:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <p className="text-12 font-semibold uppercase tracking-wide text-[var(--accent)]">
-            Verified Manufacturers
-          </p>
-          <h1 className="mt-2 text-title-sm font-semibold tracking-tight md:text-title">
+          <h1 className="text-title-sm font-semibold tracking-tight md:text-title">
             Shop by Brand
           </h1>
-          <p className="mt-3 text-body text-[var(--muted)]">
-            Every brand on Dropply ships factory-direct with HSN-verified GST invoicing and batch traceability.
-          </p>
         </div>
 
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

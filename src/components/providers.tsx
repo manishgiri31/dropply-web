@@ -11,15 +11,15 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <CartDrawerProvider>
       <NextTopLoader
-        color="#0071e3"
-        initialPosition={0.08}
-        crawlSpeed={120}
-        height={2}
+        color="#7c4a2d"
+        initialPosition={0.1}
+        crawlSpeed={140}
+        height={3}
         crawl={true}
         showSpinner={false}
-        easing="ease"
-        speed={160}
-        shadow={false}
+        easing="cubic-bezier(0.22, 1, 0.36, 1)"
+        speed={220}
+        shadow="0 0 10px rgba(124, 74, 45, 0.45), 0 0 4px rgba(200, 138, 91, 0.4)"
         zIndex={99999}
       />
       <Suspense fallback={null}>

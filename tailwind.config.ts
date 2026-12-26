@@ -97,14 +97,14 @@ const config: Config = {
           },
           "gray-700": "#333333",
           accent: {
-            DEFAULT: "#0066cc",
-            hover: "#0055ad",
-            active: "#004791",
-            focus: "#0071e3",
+            DEFAULT: "#7c4a2d",
+            hover: "#633a22",
+            active: "#4d2c19",
+            focus: "#8b5332",
           },
           link: {
-            DEFAULT: "#0066cc",
-            dark: "#2997ff",
+            DEFAULT: "#7c4a2d",
+            dark: "#c88a5b",
           },
           success: "#166534",
           warning: "#92400e",
@@ -112,8 +112,8 @@ const config: Config = {
         },
         /* Back-compat aliases so existing Dropply pages compile cleanly and render in monochrome/blue */
         mx: {
-          red: "#0066cc",
-          "red-deep": "#0055ad",
+          red: "#7c4a2d",
+          "red-deep": "#633a22",
           black: "#1d1d1f",
           carbon: "#272729",
           off: "#f5f5f7",

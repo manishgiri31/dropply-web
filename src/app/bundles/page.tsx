@@ -53,7 +53,7 @@ const BUNDLES = [
 
 export default function BundlesPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-white text-[var(--ink)]">
+    <div className="flex min-h-screen flex-col bg-[var(--surface)] text-[var(--ink)]">
       <Navbar />
       <WebPageJsonLd
         title="Trade Bundles & Project Kits | Dropply Enterprises"
@@ -85,7 +85,7 @@ export default function BundlesPage() {
           {BUNDLES.map((bundle) => (
             <div
               key={bundle.sku}
-              className="flex flex-col justify-between rounded-[18px] border border-[var(--border)] bg-white p-6"
+              className="flex flex-col justify-between rounded-[18px] border border-[var(--border)] bg-[var(--surface)] p-6"
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -110,7 +110,7 @@ export default function BundlesPage() {
               </div>
               <Link
                 href={bundle.href}
-                className="mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-[var(--ink)] px-5 py-2.5 text-13 font-semibold text-white transition-colors hover:bg-[var(--accent)]"
+                className="mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-[var(--ink)] px-5 py-2.5 text-13 font-semibold text-[var(--surface)] transition-colors hover:bg-[var(--accent)] hover:text-white"
               >
                 Build This Bundle <ArrowRight size={14} />
               </Link>

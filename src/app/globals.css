@@ -219,8 +219,16 @@ html.dark {
   --surface: #0b0c0f;
   --surface-alt: #13151a;
   --surface-pearl: #181a20;
+  --surface-tile-1: #16181e;
+  --surface-tile-2: #1c1e26;
+  --surface-tile-3: #14161b;
+  --surface-chip: #2d313c;
   --paper: #0b0c0f;
   --card: #13151a;
+  --surface-0: #0b0c0f;
+  --surface-1: #13151a;
+  --surface-2: #181a20;
+  --surface-3: #1f222a;
   --bg-primary: #0b0c0f;
   --bg-secondary: #13151a;
   --bg-card: #13151a;
@@ -232,20 +240,38 @@ html.dark {
   --border-color: #252830;
   --border-subtle: #1d2028;
   --border-strong: #363b47;
+  --border-hover: #c88a5b;
+  --rule: #252830;
+  --rule-strong: #363b47;
   --ink: #f5f5f7;
   --ink-muted: #9ca3af;
   --ink-muted-80: #d1d5db;
   --text-primary: #f5f5f7;
   --text-secondary: #d1d5db;
   --text-muted: #9ca3af;
+  --text-faint: #6b7280;
   --muted: #9ca3af;
   --input-bg: #13151a;
+  --bg-input: #13151a;
   --input-border: #363b47;
+  --input-border-hover: #525866;
   --accent: #c88a5b;
   --accent-hover: #d99f72;
+  --accent-active: #b37648;
+  --accent-focus: #d99f72;
+  --accent-on-dark: #d99f72;
   --accent-text: #c88a5b;
   --accent-soft: rgba(200, 138, 91, 0.16);
   --accent-soft-border: rgba(200, 138, 91, 0.35);
+  --focus-ring: #c88a5b;
+  --scrollbar-track: #13151a;
+  --scrollbar-thumb: #363b47;
+  --sig-neutral-fg: #d1d5db;  --sig-neutral-bg: #1c1e26;                  --sig-neutral-bd: #2e323d;
+  --sig-info-fg: #d99f72;     --sig-info-bg: rgba(200, 138, 91, 0.16);    --sig-info-bd: rgba(200, 138, 91, 0.35);
+  --sig-progress-fg: #5eead4; --sig-progress-bg: rgba(20, 184, 166, 0.15);--sig-progress-bd: rgba(20, 184, 166, 0.35);
+  --sig-ok-fg: #4ade80;       --sig-ok-bg: rgba(34, 197, 94, 0.15);       --sig-ok-bd: rgba(34, 197, 94, 0.35);
+  --sig-warn-fg: #fbbf24;     --sig-warn-bg: rgba(245, 158, 11, 0.15);    --sig-warn-bd: rgba(245, 158, 11, 0.35);
+  --sig-danger-fg: #f87171;   --sig-danger-bg: rgba(239, 68, 68, 0.15);    --sig-danger-bd: rgba(239, 68, 68, 0.35);
 }
 
 /* ── Dark tile island (DESIGN.md #272729 surface) ── */
@@ -353,6 +379,14 @@ aside {
 @keyframes slide-in-left { from { transform: translateX(-100%); } to { transform: translateX(0); } }
 @keyframes slide-in-right { from { transform: translateX(100%); } to { transform: translateX(0); } }
 @keyframes pulse-flat { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+@keyframes shimmer-sweep {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+@keyframes bar-sweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(260%); }
+}
 @keyframes shake-x {
   0%, 100% { transform: translateX(0); }
   20%, 60% { transform: translateX(-6px); }
@@ -390,13 +424,29 @@ aside {
 .animate-slide-in-right { animation: slide-in-right 0.24s var(--ease-out) both; }
 .animate-pulse-red { animation: pulse-flat 1.8s ease-in-out infinite; }
 .animate-shake { animation: shake-x 0.34s ease-in-out; }
+.animate-bar-sweep { animation: bar-sweep 0.9s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
 
-/* Strictly flat skeleton (zero gradients) */
+/* Smooth warm shimmer skeleton */
 @layer components {
   .skeleton {
+    position: relative;
+    overflow: hidden;
     background-color: var(--surface-alt);
     border-radius: var(--radius-sm);
-    animation: pulse-flat 1.4s ease-in-out infinite;
+  }
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 20%,
+      rgba(124, 74, 45, 0.06) 40%,
+      rgba(255, 255, 255, 0.6) 50%,
+      rgba(124, 74, 45, 0.06) 60%,
+      transparent 80%
+    );
+    animation: shimmer-sweep 1.2s linear infinite;
   }
 }
 
@@ -406,9 +456,11 @@ a[role="button"]:not(:disabled):active {
   transform: scale(0.95);
 }
 
-/* Reduced motion */
+/* Reduced motion (keep essential loading indicators moving smoothly) */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *:not(.animate-bar-sweep):not(.animate-spin-fast),
+  *:not(.skeleton)::before,
+  *:not(.skeleton)::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

@@ -27,7 +27,7 @@ export const buttonVariants = cva(
           "bg-[var(--accent)] border-[var(--accent)] text-white " +
           "hover:bg-[var(--accent-hover)] hover:border-[var(--accent-hover)] active:bg-[var(--accent-active)]",
         secondary:
-          "bg-white border-[var(--accent)] text-[var(--accent)] " +
+          "bg-[var(--surface)] border-[var(--accent)] text-[var(--accent)] " +
           "hover:bg-[var(--accent-soft)]",
         outline:
           "bg-transparent border-[var(--accent)] text-[var(--accent)] " +
@@ -36,11 +36,11 @@ export const buttonVariants = cva(
           "bg-transparent border-transparent text-[var(--ink)] " +
           "hover:bg-[var(--surface-alt)] hover:border-[var(--border)]",
         solid:
-          "rounded-sm bg-[var(--ink)] border-[var(--ink)] text-white " +
-          "hover:bg-[#333336] hover:border-[#333336]",
+          "rounded-sm bg-[var(--ink)] border-[var(--ink)] text-[var(--surface)] " +
+          "hover:opacity-90",
         pearl:
           "rounded-md bg-[var(--surface-pearl)] border-[var(--border-soft)] text-[var(--ink-muted-80)] " +
-          "hover:bg-white hover:border-[var(--border)]",
+          "hover:bg-[var(--surface)] hover:border-[var(--border)]",
         danger:
           "bg-transparent border-[var(--sig-danger-bd)] text-[var(--sig-danger-fg)] " +
           "hover:bg-[var(--sig-danger-fg)] hover:border-[var(--sig-danger-fg)] hover:text-white",

@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck, Layers, Truck } from "lucide-react";
-import { motion } from "motion/react";
 import { DropplyLogo } from "@/components/brand/dropply-logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { SpotlightReveal, TextDecode } from "@/components/motion/creative-effects";
@@ -150,16 +149,7 @@ export function AuthShell({ title, subtitle, children, footer, loading = false }
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 top-0 h-[3.5px] overflow-hidden bg-[var(--accent-soft)]"
               >
-                <motion.div
-                  initial={{ x: "-100%" }}
-                  animate={{ x: "200%" }}
-                  transition={{
-                    repeat: Infinity,
-                    duration: 1.15,
-                    ease: [0.4, 0, 0.2, 1],
-                  }}
-                  className="h-full w-1/2 rounded-full bg-gradient-to-r from-transparent via-[var(--accent)] to-[var(--accent-on-dark)]"
-                />
+                <div className="h-full w-1/2 animate-bar-sweep rounded-full bg-gradient-to-r from-transparent via-[var(--accent)] to-[var(--accent-on-dark)]" />
               </div>
             )}
             <div className="mb-6 text-center">

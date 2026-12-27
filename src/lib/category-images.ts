@@ -7,12 +7,12 @@ const CATEGORY_IMAGE_BY_SLUG: Record<string, string> = {
   "ss-soap-dishes": "/images/catalog/ss-soap-dishes.jpg",
   "tumbler-holders": "/images/catalog/tumbler-holders.jpg",
   "double-soap-dish-shelves": "/images/catalog/double-soap-dish-shelves.jpg",
-  "soap-dish-with-tumbler": "/images/catalog/soap-dish-with-tumbler.svg",
-  "ss-corner": "/images/catalog/ss-corner.svg",
-  "ss-towel-rings": "/images/catalog/ss-towel-rings.svg",
-  "towel-rods-racks": "/images/catalog/towel-rods-racks.svg",
+  "soap-dish-with-tumbler": "/images/catalog/soap-dish-with-tumbler.jpg",
+  "ss-corner": "/images/catalog/ss-corner.jpg",
+  "ss-towel-rings": "/images/catalog/ss-towel-rings.jpg",
+  "towel-rods-racks": "/images/catalog/towel-rods-racks.jpg",
   "flanges": "/images/catalog/flanges.jpg",
-  "allied-products": "/images/catalog/allied-products.svg",
+  "allied-products": "/images/catalog/allied-products.jpg",
 };
 
 export function getCategoryImage(

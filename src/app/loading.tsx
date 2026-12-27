@@ -1,3 +1,4 @@
+import { PremiumStoreLoader } from "@/components/ui/premium-loader";
 import {
   Skeleton,
   SkeletonCategoryGrid,
@@ -6,7 +7,7 @@ import {
 
 export default function GlobalLoading() {
   return (
-    <div className="min-h-screen bg-[var(--surface)]">
+    <div className="min-h-screen bg-[var(--surface)] animate-fade-in">
       {/* Top Navbar Placeholder */}
       <div className="h-14 border-b border-[var(--border-soft)] bg-[var(--surface)]">
         <div className="mx-auto flex h-full max-w-page items-center justify-between px-4 md:px-6 lg:px-8">
@@ -23,34 +24,20 @@ export default function GlobalLoading() {
         </div>
       </div>
 
-      {/* Hero Skeleton */}
-      <div className="border-b border-[var(--border-soft)] py-10 px-4 md:py-14 md:px-6 lg:px-8">
-        <div className="mx-auto grid max-w-page items-center gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-7 space-y-4">
-            <Skeleton className="h-3.5 w-48" />
-            <Skeleton className="h-12 w-5/6" />
-            <Skeleton className="h-5 w-3/4" />
-            <Skeleton className="h-11 max-w-lg rounded-full" />
-            <div className="flex gap-3 pt-1">
-              <Skeleton className="h-11 w-40 rounded-full" />
-              <Skeleton className="h-11 w-40 rounded-full" />
-            </div>
-          </div>
-          <div className="lg:col-span-5">
-            <Skeleton className="h-[290px] w-full rounded-[18px]" />
-          </div>
-        </div>
+      {/* Branded Customer-Facing Status Strip */}
+      <div className="mx-auto max-w-page px-4 pt-6 md:px-6 lg:px-8">
+        <PremiumStoreLoader compact />
       </div>
 
-      {/* Products Grid Skeleton */}
-      <div className="mx-auto max-w-page px-4 py-14 md:px-6 lg:px-8 space-y-12">
-        <div className="space-y-4">
-          <Skeleton className="h-8 w-56" />
-          <SkeletonProductGrid count={8} />
-        </div>
+      {/* Segments + Products Shimmer Preview */}
+      <div className="mx-auto max-w-page px-4 py-8 md:px-6 lg:px-8 space-y-12">
         <div className="space-y-4">
           <Skeleton className="h-8 w-48" />
           <SkeletonCategoryGrid count={5} />
+        </div>
+        <div className="space-y-4">
+          <Skeleton className="h-8 w-56" />
+          <SkeletonProductGrid count={8} />
         </div>
       </div>
     </div>

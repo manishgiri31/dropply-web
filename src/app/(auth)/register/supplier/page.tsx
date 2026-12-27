@@ -153,7 +153,7 @@ export default function RegisterSupplierPage() {
 
         <div>
           <Label htmlFor="sup-mobile" required>Mobile Number</Label>
-          <div className="flex h-11 overflow-hidden rounded-md border border-[var(--border-strong)] bg-white focus-within:border-[#0071e3] focus-within:outline-2 focus-within:outline-offset-0 focus-within:outline-[#0071e3]">
+          <div className="flex h-11 overflow-hidden rounded-md border border-[var(--border-strong)] bg-[var(--input-bg)] focus-within:border-[var(--focus-ring)] focus-within:outline-2 focus-within:outline-offset-0 focus-within:outline-[var(--focus-ring)]">
             <span className="flex shrink-0 items-center border-r border-[var(--border)] bg-[var(--surface-alt)] px-3.5 font-mono text-14 font-semibold text-[var(--ink)] select-none">
               +91
             </span>
@@ -171,7 +171,7 @@ export default function RegisterSupplierPage() {
                 if (isValidIndianMobile(mobile)) void checkDuplicate("mobile", mobile);
               }}
               placeholder="98765 43210"
-              className="w-full bg-white px-3.5 text-14 text-[var(--ink)] outline-none placeholder:text-[var(--ink-muted)]"
+              className="w-full bg-[var(--input-bg)] px-3.5 text-14 text-[var(--ink)] outline-none placeholder:text-[var(--ink-muted)]"
               required
             />
           </div>

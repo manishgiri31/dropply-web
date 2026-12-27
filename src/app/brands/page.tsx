@@ -52,7 +52,7 @@ const BRANDS = [
 
 export default function BrandsPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-white text-[var(--ink)]">
+    <div className="flex min-h-screen flex-col bg-[var(--surface)] text-[var(--ink)]">
       <Navbar />
       <WebPageJsonLd
         title="Shop by Brand | Dropply Enterprises"
@@ -93,7 +93,7 @@ export default function BrandsPage() {
             <Link
               key={brand.name}
               href={`/products?q=${encodeURIComponent(brand.query)}`}
-              className="group rounded-[18px] border border-[var(--border)] bg-white p-6 transition-colors hover:border-[var(--accent)]"
+              className="group rounded-[18px] border border-[var(--border)] bg-[var(--surface)] p-6 transition-colors hover:border-[var(--accent)]"
             >
               <div className="flex items-center justify-between">
                 <div className="inline-flex h-10 w-10 items-center justify-center rounded-[12px] bg-[var(--surface-alt)] text-[var(--accent)]">

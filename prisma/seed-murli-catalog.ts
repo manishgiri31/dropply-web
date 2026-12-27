@@ -94,7 +94,7 @@ const SEGMENTS = [
     slug: "soap-dish-with-tumbler",
     hsnDefault: "7324",
     sortOrder: 9,
-    image: "/images/catalog/soap-dish-with-tumbler.svg",
+    image: "/images/catalog/soap-dish-with-tumbler.jpg",
     description: "SS multi holders and combination soap dish with tumbler sets.",
   },
   {
@@ -102,7 +102,7 @@ const SEGMENTS = [
     slug: "ss-corner",
     hsnDefault: "7324",
     sortOrder: 10,
-    image: "/images/catalog/ss-corner.svg",
+    image: "/images/catalog/ss-corner.jpg",
     description: "9x9 stainless steel corner racks and glass/SS corner shelves.",
   },
   {
@@ -110,7 +110,7 @@ const SEGMENTS = [
     slug: "ss-towel-rings",
     hsnDefault: "7324",
     sortOrder: 11,
-    image: "/images/catalog/ss-towel-rings.svg",
+    image: "/images/catalog/ss-towel-rings.jpg",
     description: "Diplomat, Solid Wire, Classy, Zinc Bracket, and Chrome towel rings.",
   },
   {
@@ -118,7 +118,7 @@ const SEGMENTS = [
     slug: "towel-rods-racks",
     hsnDefault: "7324",
     sortOrder: 12,
-    image: "/images/catalog/towel-rods-racks.svg",
+    image: "/images/catalog/towel-rods-racks.jpg",
     description: "Full SS towel rods and multi-bar folding towel racks with hooks.",
   },
   {
@@ -134,7 +134,7 @@ const SEGMENTS = [
     slug: "allied-products",
     hsnDefault: "7324",
     sortOrder: 14,
-    image: "/images/catalog/allied-products.svg",
+    image: "/images/catalog/allied-products.jpg",
     description: "SS khunti robe hooks, toilet paper holders, and grab bars.",
   },
 ];
@@ -791,6 +791,7 @@ const PRODUCTS: ProductInput[] = [
     hsnCode: "7324",
     material: "Stainless Steel",
     finish: "100% Chrome Plated",
+    image: "/images/catalog/mgb-3302.jpg",
     description: "Sizes: 9\", 12\", and 15\" Inch\nFinish: 100% Chrome Plated\nApplication: Safety Support Grab Bar",
     variants: [
       { suffix: "9IN", sizeSpec: '9"', price: 95, weightGrams: 320 },

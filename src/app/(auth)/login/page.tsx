@@ -320,7 +320,7 @@ function LoginContent() {
           <p className="mt-4 text-base font-semibold text-[var(--ink)]">Signed in successfully</p>
           <p className="mt-1 text-13 text-[var(--muted)]">Redirecting to your workspace...</p>
           <div className="mt-5 h-1.5 w-48 overflow-hidden rounded-full bg-[var(--accent-soft)]">
-            <div className="h-full w-full origin-left animate-[pulse-flat_1s_ease-in-out_infinite] rounded-full bg-gradient-to-r from-[var(--accent)] via-[var(--accent-on-dark)] to-[var(--accent)]" />
+            <div className="h-full w-1/2 animate-bar-sweep rounded-full bg-gradient-to-r from-transparent via-[var(--accent)] to-[var(--accent-on-dark)]" />
           </div>
         </div>
       ) : (
@@ -768,7 +768,7 @@ export default function LoginPage() {
         <div className="flex min-h-screen items-center justify-center bg-[var(--surface-alt)] px-4">
           <div className="relative w-full max-w-[440px] overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-8">
             <div className="absolute inset-x-0 top-0 h-[3.5px] overflow-hidden bg-[var(--accent-soft)]">
-              <div className="h-full w-1/2 animate-pulse rounded-full bg-gradient-to-r from-transparent via-[var(--accent)] to-[var(--accent-on-dark)]" />
+              <div className="h-full w-1/2 animate-bar-sweep rounded-full bg-gradient-to-r from-transparent via-[var(--accent)] to-[var(--accent-on-dark)]" />
             </div>
             <div className="mx-auto h-7 w-36 rounded-sm bg-[var(--surface-alt)]" />
             <div className="mx-auto mt-3 h-4 w-56 rounded-sm bg-[var(--surface-alt)]" />

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Layers } from "lucide-react";
 import { prisma } from "@/lib/db/prisma";
+import { withRedisCache } from "@/lib/cache/catalog-cache";
 import { getCategoryImage } from "@/lib/category-images";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
@@ -17,20 +18,22 @@ export const metadata = {
 };
 
 export default async function CategoriesPage() {
-  const categories = await prisma.category
-    .findMany({
-      where: { isActive: true },
-      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-      include: {
-        _count: { select: { products: { where: { isActive: true } } } },
-        products: {
-          where: { isActive: true },
-          take: 1,
-          select: { images: true },
+  const categories = await withRedisCache("catalog:categories:v1", 120, () =>
+    prisma.category
+      .findMany({
+        where: { isActive: true },
+        orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+        include: {
+          _count: { select: { products: { where: { isActive: true } } } },
+          products: {
+            where: { isActive: true },
+            take: 1,
+            select: { images: true },
+          },
         },
-      },
-    })
-    .catch(() => []);
+      })
+      .catch(() => [])
+  );
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--surface)] text-[var(--ink)]">

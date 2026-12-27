@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Layers, Search } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { withRedisCache } from "@/lib/cache/catalog-cache";
 import { getCategoryImage } from "@/lib/category-images";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
@@ -24,83 +25,95 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [categories, featuredProducts, productCount, rawReviews] = await Promise.all([
-    prisma.category
-      .findMany({
-        where: { isActive: true },
-        orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-        select: {
-          id: true,
-          name: true,
-          slug: true,
-          hsnDefault: true,
-          image: true,
-          _count: { select: { products: { where: { isActive: true } } } },
-        },
-      })
-      .catch(() => []),
-    prisma.product
-      .findMany({
-        where: { isActive: true },
-        take: 12,
-        orderBy: { createdAt: "desc" },
-        select: {
-          id: true,
-          sku: true,
-          name: true,
-          slug: true,
-          brand: true,
-          description: true,
-          hsnCode: true,
-          gstRate: true,
-          material: true,
-          finish: true,
-          images: true,
-          category: { select: { name: true, slug: true } },
-          supplier: { select: { firmName: true, supplierCode: true } },
-          variants: {
+  const { categories, featuredProducts, productCount, rawReviews } = await withRedisCache(
+    "catalog:home:v1",
+    120,
+    async () => {
+      const [cats, prods, count, revs] = await Promise.all([
+        prisma.category
+          .findMany({
             where: { isActive: true },
-            orderBy: { baseBuyerPrice: "asc" },
+            orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
             select: {
               id: true,
-              variantSku: true,
-              packLabel: true,
-              sizeSpec: true,
-              moqPacks: true,
-              baseBuyerPrice: true,
-              stockPacks: true,
-              pricingSlabs: {
-                orderBy: { minPacks: "asc" },
+              name: true,
+              slug: true,
+              hsnDefault: true,
+              image: true,
+              _count: { select: { products: { where: { isActive: true } } } },
+            },
+          })
+          .catch(() => []),
+        prisma.product
+          .findMany({
+            where: { isActive: true },
+            take: 12,
+            orderBy: { createdAt: "desc" },
+            select: {
+              id: true,
+              sku: true,
+              name: true,
+              slug: true,
+              brand: true,
+              description: true,
+              hsnCode: true,
+              gstRate: true,
+              material: true,
+              finish: true,
+              images: true,
+              category: { select: { name: true, slug: true } },
+              supplier: { select: { firmName: true, supplierCode: true } },
+              variants: {
+                where: { isActive: true },
+                orderBy: { baseBuyerPrice: "asc" },
                 select: {
                   id: true,
-                  minPacks: true,
-                  maxPacks: true,
-                  buyerUnitPrice: true,
+                  variantSku: true,
+                  packLabel: true,
+                  sizeSpec: true,
+                  moqPacks: true,
+                  baseBuyerPrice: true,
+                  stockPacks: true,
+                  pricingSlabs: {
+                    orderBy: { minPacks: "asc" },
+                    select: {
+                      id: true,
+                      minPacks: true,
+                      maxPacks: true,
+                      buyerUnitPrice: true,
+                    },
+                  },
                 },
               },
             },
-          },
-        },
-      })
-      .catch(() => []),
-    prisma.product.count({ where: { isActive: true } }).catch(() => 0),
-    prisma.review
-      .findMany({
-        where: { isApproved: true },
-        orderBy: { createdAt: "desc" },
-        take: 3,
-        select: {
-          id: true,
-          rating: true,
-          title: true,
-          body: true,
-          verifiedPurchase: true,
-          user: { select: { name: true } },
-          product: { select: { name: true, slug: true } },
-        },
-      })
-      .catch(() => []),
-  ]);
+          })
+          .catch(() => []),
+        prisma.product.count({ where: { isActive: true } }).catch(() => 0),
+        prisma.review
+          .findMany({
+            where: { isApproved: true },
+            orderBy: { createdAt: "desc" },
+            take: 3,
+            select: {
+              id: true,
+              rating: true,
+              title: true,
+              body: true,
+              verifiedPurchase: true,
+              user: { select: { name: true } },
+              product: { select: { name: true, slug: true } },
+            },
+          })
+          .catch(() => []),
+      ]);
+      return {
+        categories: cats,
+        featuredProducts: prods,
+        productCount: count,
+        rawReviews: revs,
+      };
+    }
+  );
 
   const approvedReviews = rawReviews.map((r) => ({
     id: r.id,
